@@ -1,0 +1,92 @@
+{
+  "description": "와이즈리포트 신규 산업 인뎁스 리포트 자동 판별 및 InvestBot 산업 키워드 매핑 설정",
+  "lookback_days": 2,
+  "min_pages_default": 25,
+  "min_pages_with_indepth_keyword": 15,
+  "max_reports_per_run": 2,
+  "indepth_cover_keywords": [
+    "In-Depth",
+    "In-depth",
+    "IN-DEPTH",
+    "인뎁스",
+    "심층분석",
+    "심층 분석",
+    "연간 전망",
+    "연간전망",
+    "밸류체인"
+  ],
+  "exclude_title_keywords": [
+    "Weekly",
+    "weekly",
+    "위클리",
+    "Daily",
+    "daily",
+    "데일리",
+    "Monthly",
+    "데이터북",
+    "Databook",
+    "Monitor",
+    "종합정리",
+    "업로드 요청",
+    "하루에 하나",
+    "신한 생각",
+    "Morning Meeting",
+    "Earnings Guide",
+    "Credit",
+    "채권",
+    "외환"
+  ],
+  "exclude_english_only_titles": true,
+  "sector_rules": [
+    {
+      "investbot_sector": "반도체",
+      "notion_target_url": "https://app.notion.com/p/3f72158912fb81539031ed8a2ea552e9",
+      "subject_keywords": ["반도체", "전자장비와기기", "디스플레이", "IT", "기판", "PCB", "메모리", "HBM", "Micron", "마이크론", "대만 IT", "후공정"]
+    },
+    {
+      "investbot_sector": "지주사",
+      "notion_target_url": "https://app.notion.com/p/4332158912fb807cab01c13c0fdd3095",
+      "subject_keywords": ["지주사", "지주회사", "지배구조", "밸류업", "자사주", "상법", "주가 누르기", "기업지배구조", "복합기업"]
+    },
+    {
+      "investbot_sector": "로봇",
+      "notion_target_url": "https://app.notion.com/p/4062158912fb80d79954ecf71d7a4f5d",
+      "subject_keywords": ["기계", "로봇", "로보틱스", "휴머노이드", "피지컬 AI", "Physical AI", "자동화"]
+    },
+    {
+      "investbot_sector": "전력기기",
+      "notion_target_url": "https://app.notion.com/p/3f82158912fb8014b467fc50655c3eee",
+      "subject_keywords": ["전기장비", "전력", "전력기기", "복합유틸리티", "유틸리티", "변압기", "ERCOT", "PJM", "송전", "그리드", "원전", "SMR"]
+    },
+    {
+      "investbot_sector": "2차전지",
+      "notion_target_url": "https://app.notion.com/p/3f72158912fb80098fb1f962f9b076f3",
+      "subject_keywords": ["이차전지", "2차전지", "배터리", "ESS", "에너지장비및서비스", "양극재", "연료전지", "SOFC"]
+    },
+    {
+      "investbot_sector": "우주",
+      "notion_target_url": "https://app.notion.com/p/4382158912fb818ea0c7f120ecf66050",
+      "subject_keywords": ["우주", "우주항공과국방", "위성", "방산", "항공우주"]
+    },
+    {
+      "investbot_sector": "조선",
+      "notion_target_url": "",
+      "subject_keywords": ["조선", "해양플랜트", "선박"]
+    },
+    {
+      "investbot_sector": "화장품",
+      "notion_target_url": "",
+      "subject_keywords": ["화장품", "뷰티", "미용기기", "에스테틱"]
+    },
+    {
+      "investbot_sector": "건강관리",
+      "notion_target_url": "https://app.notion.com/p/3f72158912fb812aac6ff091441ecb7d",
+      "subject_keywords": ["제약", "바이오", "헬스케어", "건강관리", "의료기기"]
+    },
+    {
+      "investbot_sector": "보안",
+      "notion_target_url": "https://app.notion.com/p/4312158912fb8080b885f6b79e17820a",
+      "subject_keywords": ["보안", "사이버", "소프트웨어", "클라우드", "양자암호"]
+    }
+  ]
+}

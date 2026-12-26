@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""로컬 `인뎁스리포트/`의 네온 정리본(.md) 및 clean_charts(.png)를 Oracle 서버 `/state/indepth`로 증분 동기화함."""
+from __future__ import annotations
+
+import io
+import os
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+INDEPTH_DIR = WORKDIR / "인뎁스리포트"
+ORACLE_HOST = os.environ.get("INVESTBOT_ORACLE_HOST", "opc@129.225.202.147")
+SSH_KEY = os.path.expanduser(os.environ.get("INVESTBOT_ORACLE_KEY", "~/.ssh/oci_investbot.key"))
+MUX_PATH = "/tmp/oci_mux_indepth_sync"
+MAX_BATCH_BYTES = 400 * 1024
+
+
+def ssh_opts() -> list[str]:
+    return [
+        "-o", "ConnectTimeout=10",
+        "-o", "ServerAliveInterval=10",
+        "-o", "ServerAliveCountMax=3",
+        "-o", "ControlMaster=auto",
+        "-o", f"ControlPath={MUX_PATH}",
+        "-o", "ControlPersist=60",
+        "-i", SSH_KEY,
+        ORACLE_HOST,
+    ]
+
+
+def collect_local_files() -> dict[str, Path]:
+    files: dict[str, Path] = {}
+    if not INDEPTH_DIR.is_dir():
+        return files
+    for md in sorted(INDEPTH_DIR.glob("*.md")):
+        if "네온 정리" in md.name:
+            files[md.name] = md
+    assets_dir = INDEPTH_DIR / "assets"
+    if assets_dir.is_dir():
+        for png in sorted(assets_dir.glob("*/clean_charts/*.png")):
+            rel = png.relative_to(INDEPTH_DIR).as_posix()
+            files[rel] = png
+    return files
+
+
+def fetch_remote_sizes(opts: list[str]) -> dict[str, int]:
+    cmd = (
+        "docker exec investbot-research-api-1 sh -c "
+        "'mkdir -p /state/indepth && cd /state/indepth && "
+        "find . -type f \\( -name \"*.md\" -o -name \"*.png\" \\) -exec stat -c \"%n|%s\" {} + 2>/dev/null || true'"
+    )
+    out = subprocess.check_output(["ssh", *opts, cmd], text=True, timeout=20)
+    remote: dict[str, int] = {}
+    for line in out.splitlines():
+        if "|" not in line:
+            continue
+        rel, sz = line.rsplit("|", 1)
+        rel = rel.lstrip("./")
+        try:
+            remote[rel] = int(sz)
+        except ValueError:
+            pass
+    return remote
+
+
+def main() -> int:
+    local_files = collect_local_files()
+    if not local_files:
+        print("[SYNC_INDEPTH] No local Neon indepth reports found.")
+        return 0
+
+    opts = ssh_opts()
+    try:
+        remote_sizes = fetch_remote_sizes(opts)
+    except Exception as exc:
+        print(f"[SYNC_INDEPTH] Oracle unreachable (will retry next run): {exc}")
+        return 0
+
+    to_upload: list[tuple[str, bytes]] = []
+    for rel, path in local_files.items():
+        try:
+            sz = path.stat().st_size
+            if remote_sizes.get(rel) != sz:
+                to_upload.append((rel, path.read_bytes()))
+        except OSError:
+            continue
+
+    if not to_upload:
+        print(f"[SYNC_INDEPTH] Up-to-date ({len(local_files)} files on Oracle).")
+        return 0
+
+    print(f"[SYNC_INDEPTH] Uploading {len(to_upload)} new/updated files to Oracle /state/indepth...")
+    i = 0
+    batch_num = 0
+    while i < len(to_upload):
+        batch: list[tuple[str, bytes]] = []
+        cur = 0
+        while i < len(to_upload) and len(batch) < 50:
+            rel, data = to_upload[i]
+            if batch and cur + len(data) > MAX_BATCH_BYTES:
+                break
+            batch.append((rel, data))
+            cur += len(data)
+            i += 1
+
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            for rel, data in batch:
+                ti = tarfile.TarInfo(rel)
+                ti.size = len(data)
+                tf.addfile(ti, io.BytesIO(data))
+
+        subprocess.run(
+            ["ssh", *opts, "docker exec -i investbot-research-api-1 sh -c 'mkdir -p /state/indepth && tar -xzf - -C /state/indepth'"],
+            input=buf.getvalue(),
+            timeout=30,
+            check=True,
+        )
+        batch_num += 1
+
+    subprocess.run(
+        ["ssh", *opts, "docker exec investbot-research-api-1 chown -R investbot:investbot /state/indepth"],
+        timeout=20,
+        check=True,
+    )
+    print(f"[SYNC_INDEPTH] Done ({len(to_upload)} files in {batch_num} batches).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
