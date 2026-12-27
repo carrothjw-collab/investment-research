@@ -44,7 +44,7 @@ def collect_briefing_files(date_str: str) -> List[Tuple[str, Path]]:
     return files
 
 
-def format_inline(text: str) -> str:
+def format_inline(text: str, base_dir: Optional[Path] = None) -> str:
     """인라인 Markdown(코드, 링크, 볼드, 이탤릭, 취소선, 줄바꿈)을 HTML로 변환한다."""
     # <a id="..."></a> 앵커 제거
     text = re.sub(r"<a\s+[^>]*>\s*</a>", "", text, flags=re.IGNORECASE)
@@ -52,8 +52,8 @@ def format_inline(text: str) -> str:
     # <br> / <br /> 보존
     text = re.sub(r"<br\s*/?>", "\x00BR\x00", text, flags=re.IGNORECASE)
 
-    # 이스케이프된 파이프·달러 복원
-    text = text.replace(r"\|", "|").replace(r"\$", "$")
+    # 이스케이프된 파이프·달러·별표 복원
+    text = text.replace(r"\|", "|").replace(r"\$", "$").replace(r"\*", "\x00STAR\x00")
 
     # 인라인 코드 보호
     code_tokens: List[str] = []
@@ -69,7 +69,7 @@ def format_inline(text: str) -> str:
 
     def _save_img(match: re.Match) -> str:
         alt = match.group(1)
-        src = _resolve_img_src(match.group(2))
+        src = _resolve_img_src(match.group(2), base_dir=base_dir)
         img_tokens.append(
             f'<img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" class="inline-img" />'
         )
@@ -88,7 +88,7 @@ def format_inline(text: str) -> str:
         )
         return f"\x00LINK{len(link_tokens) - 1}\x00"
 
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _save_link, text)
+    text = re.sub(r"\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)", _save_link, text)
 
     # HTML 이스케이프
     text = html.escape(text)
@@ -105,12 +105,13 @@ def format_inline(text: str) -> str:
         text = text.replace(f"\x00LINK{i}\x00", tok)
     for i, tok in enumerate(code_tokens):
         text = text.replace(f"\x00CODE{i}\x00", tok)
+    text = text.replace("\x00STAR\x00", "*")
     text = text.replace("\x00BR\x00", "<br />")
 
     return text
 
 
-def _resolve_img_src(raw_src: str) -> str:
+def _resolve_img_src(raw_src: str, base_dir: Optional[Path] = None) -> str:
     """로컬 이미지 경로를 data URI로 인라인 임베딩해 Chrome PDF 렌더링 시 누락을 방지한다."""
     src = raw_src.strip()
     if src.startswith(("http://", "https://", "data:")):
@@ -120,7 +121,11 @@ def _resolve_img_src(raw_src: str) -> str:
         src = unquote(src[len("file://"):])
     p = Path(src)
     if not p.is_absolute():
-        p = WORKDIR / p
+        candidates: List[Path] = []
+        if base_dir is not None:
+            candidates.append(base_dir / p)
+        candidates.append(WORKDIR / p)
+        p = next((c for c in candidates if c.is_file()), candidates[0])
     if p.is_file():
         mime, _ = mimetypes.guess_type(str(p))
         mime = mime or "image/png"
@@ -151,7 +156,7 @@ def split_table_row(line: str) -> List[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", raw)]
 
 
-def markdown_to_html(md_text: str) -> str:
+def markdown_to_html(md_text: str, base_dir: Optional[Path] = None) -> str:
     """GFM 스타일 브리핑 Markdown을 인쇄용 HTML 본문으로 변환한다."""
     lines = md_text.splitlines()
     out: List[str] = []
@@ -177,8 +182,8 @@ def markdown_to_html(md_text: str) -> str:
         img_match = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", stripped)
         if img_match:
             alt = img_match.group(1).strip()
-            src = _resolve_img_src(img_match.group(2))
-            caption_html = f"<figcaption>{format_inline(alt)}</figcaption>" if alt else ""
+            src = _resolve_img_src(img_match.group(2), base_dir=base_dir)
+            caption_html = f"<figcaption>{format_inline(alt, base_dir=base_dir)}</figcaption>" if alt else ""
             out.append(
                 f'<figure class="chart-figure">'
                 f'<img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" />'
@@ -192,7 +197,7 @@ def markdown_to_html(md_text: str) -> str:
         heading_match = re.match(r"^(#{1,6})\s+(.+)$", stripped)
         if heading_match:
             level = min(len(heading_match.group(1)), 4)
-            title_html = format_inline(heading_match.group(2))
+            title_html = format_inline(heading_match.group(2), base_dir=base_dir)
             out.append(f"<h{level}>{title_html}</h{level}>")
             i += 1
             continue
@@ -213,7 +218,7 @@ def markdown_to_html(md_text: str) -> str:
             elif first.startswith("💡"):
                 callout_cls += " callout-amber"
 
-            inner_html = markdown_to_html("\n".join(quote_lines))
+            inner_html = markdown_to_html("\n".join(quote_lines), base_dir=base_dir)
             out.append(f'<div class="{callout_cls}">{inner_html}</div>')
             continue
 
@@ -240,14 +245,14 @@ def markdown_to_html(md_text: str) -> str:
             table_parts = [f'<div class="table-wrap"><table{table_cls}><thead><tr>']
             for idx, h in enumerate(headers):
                 al = aligns[idx] if idx < len(aligns) else "left"
-                table_parts.append(f'<th style="text-align:{al}">{format_inline(h)}</th>')
+                table_parts.append(f'<th style="text-align:{al}">{format_inline(h, base_dir=base_dir)}</th>')
             table_parts.append("</tr></thead><tbody>")
             for row in rows:
                 table_parts.append("<tr>")
                 for idx in range(len(headers)):
                     cell = row[idx] if idx < len(row) else ""
                     al = aligns[idx] if idx < len(aligns) else "left"
-                    table_parts.append(f'<td style="text-align:{al}">{format_inline(cell)}</td>')
+                    table_parts.append(f'<td style="text-align:{al}">{format_inline(cell, base_dir=base_dir)}</td>')
                 table_parts.append("</tr>")
             table_parts.append("</tbody></table></div>")
             out.append("".join(table_parts))
@@ -279,7 +284,7 @@ def markdown_to_html(md_text: str) -> str:
                 elif indent <= base_indent and in_sub:
                     list_parts.append("</ul>")
                     in_sub = False
-                list_parts.append(f"<li>{format_inline(content)}</li>")
+                list_parts.append(f"<li>{format_inline(content, base_dir=base_dir)}</li>")
             if in_sub:
                 list_parts.append("</ul>")
             list_parts.append(f"</{tag}>")
@@ -307,7 +312,7 @@ def markdown_to_html(md_text: str) -> str:
                 break
             para_lines.append(cur)
             i += 1
-        out.append(f"<p>{format_inline(' '.join(para_lines))}</p>")
+        out.append(f"<p>{format_inline(' '.join(para_lines), base_dir=base_dir)}</p>")
 
     return "\n".join(out)
 
@@ -325,7 +330,7 @@ def build_print_html(
 
     for idx, (label, path) in enumerate(files):
         raw_md = path.read_text(encoding="utf-8")
-        body_html = markdown_to_html(raw_md)
+        body_html = markdown_to_html(raw_md, base_dir=path.parent)
         page_break_cls = "doc-section" if idx == 0 else "doc-section page-break"
         sections_html.append(
             f"""
