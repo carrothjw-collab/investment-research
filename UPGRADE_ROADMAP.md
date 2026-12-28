@@ -35,10 +35,10 @@
   - [x] 섹터 정본 최상단 `1페이지 실전 주문 카드` · 영업 레버리지 3단 표 · 과거 불황 MDD 의무화 (`SKILL.md` · `value_investing_framework.md`)
   - [x] `scripts/fetch_earnings_pack.py` (`InvestBot` FnGuide 컨센서스 파서 & `valuation_bands.py` 재사용 · `User-Agent` 보정 + `OP 괴리%`) + `pre_trade_and_earnings_templates.md` (`60초 Pre-Trade Gate` · `4Q26 어닝 5분 해부기`)
 
-- [ ] **Phase 4 — 크로스-섹터 자본배분 엑셀 · 일요일 자동 시세 갱신 · 모바일/텔레그램 확장** *(Phase 3 검증 후 착수)*
-  - [ ] `scripts/refresh_excel_prices.py` (매주 일요일 5개 섹터 + 통합 `.xlsx` 현재가 자동 갱신)
-  - [ ] `scripts/build_portfolio_excel.py` 크로스-섹터 조종석 업그레이드 + 지주사 `20/50/30` 정본 보강
-  - [ ] 텔레그램 긴급 푸시 ON 전환 여부 결정 + Fold 8 앱 지식교과서/레이더 연동 (선택)
+- [x] **Phase 4 — 크로스-섹터 자본배분 엑셀 · 일요일 자동 시세 갱신 · 모바일/텔레그램 확장** *(2026-12-28 완료)*
+  - [x] `scripts/refresh_excel_prices.py` (5개 섹터 + 통합 `.xlsx` 7개 시트 / 156셀 `0 misses` 갱신 + `run_weekly_review.sh` `STEP 0-B` 연동)
+  - [x] `scripts/build_portfolio_excel.py` 크로스-섹터 조종석(`크로스섹터_조종석` 75종 SSOT 통합 + 보유/지주사 `12/27`·`20/50/30` 정본 동기화)
+  - [x] 텔레그램 OpenDART 긴급 푸시 ON (`--notify-telegram` + 중복 발송 방지 캐시) · Oracle `/state/research_os` 동기화 · `InvestBot` `/api/v1/mobile/research-os` 배포 · Fold 8 앱 `레이더·교과서` 탭 업데이트
 
 ---
 

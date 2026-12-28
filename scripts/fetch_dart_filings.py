@@ -265,6 +265,24 @@ def maybe_notify_telegram(filings: List[Dict[str, Any]], env: Dict[str, str]) ->
     alerts = [x for x in filings if x["priority"] <= 1]  # 🔴 or 🟢 only
     if not alerts:
         return
+    sent_cache_path = LOGDIR / "dart_telegram_sent_receipts.json"
+    sent_keys: set[str] = set()
+    if sent_cache_path.is_file():
+        try:
+            raw_list = json.loads(sent_cache_path.read_text(encoding="utf-8"))
+            if isinstance(raw_list, list):
+                sent_keys = {str(x) for x in raw_list}
+        except Exception:
+            sent_keys = set()
+
+    def _alert_key(a: Dict[str, Any]) -> str:
+        return str(a.get("receipt") or f"{a.get('date')}|{a.get('code')}|{a.get('title')}")
+
+    fresh_alerts = [a for a in alerts if _alert_key(a) not in sent_keys]
+    if not fresh_alerts:
+        print("[TELEGRAM] No new unsent 🔴/🟢 filings (dedup skipped).")
+        return
+
     token = env.get("TELEGRAM_BOT_TOKEN", "")
     chat_id = env.get("TELEGRAM_CHAT_ID", "")
     if not token or not chat_id:
@@ -276,11 +294,19 @@ def maybe_notify_telegram(filings: List[Dict[str, Any]], env: Dict[str, str]) ->
         from telegram_transport import SafeTeleBot  # type: ignore
         bot = SafeTeleBot(token)
         msg_lines = [f"[DART 핵심 공시 알림 · {dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')}]"]
-        for a in alerts[:15]:
+        batch = fresh_alerts[:15]
+        for a in batch:
             star = "★" if a["held"] else ""
             msg_lines.append(f"{a['badge']} {star}{a['name']} — {a['title']} ({a['date']})\n{a['link']}")
         bot.send_message(chat_id, "\n".join(msg_lines))
-        print(f"[TELEGRAM] Sent {len(alerts[:15])} filing alerts.")
+        for a in batch:
+            sent_keys.add(_alert_key(a))
+        # Keep most recent 500 keys bounded
+        sent_cache_path.write_text(
+            json.dumps(sorted(sent_keys)[-500:], ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        print(f"[TELEGRAM] Sent {len(batch)} new filing alerts (total tracked={len(sent_keys)}).")
     except Exception as exc:
         print(f"[WARN] Telegram send failed: {exc}")
 

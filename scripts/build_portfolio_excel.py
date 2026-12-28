@@ -6,13 +6,37 @@
 """
 
 from pathlib import Path
+import json
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-OUT_PATH = Path(__file__).resolve().parents[1] / "보유종목_시나리오_손익비_시뮬레이터.xlsx"
+WORKDIR = Path(__file__).resolve().parents[1]
+OUT_PATH = WORKDIR / "보유종목_시나리오_손익비_시뮬레이터.xlsx"
+REGISTRY_PATH = WORKDIR / "universe_registry.json"
+QUANT_PATH = WORKDIR / "scripts" / "logs" / "quant_snapshot_latest.json"
+
+
+def load_ssot_and_quant() -> tuple[dict, dict, dict, dict, str]:
+    reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8")) if REGISTRY_PATH.is_file() else {}
+    reg_by_code = {x["code"]: x for x in reg.get("anchored_items", []) if x.get("code")}
+    quant = json.loads(QUANT_PATH.read_text(encoding="utf-8")) if QUANT_PATH.is_file() else {}
+    q_recs = quant.get("records", {})
+    q_flows = quant.get("investor_flows", {})
+    raw_date = str(quant.get("date") or reg.get("updated_at") or "2026-12-24").strip()
+    if len(raw_date) == 8 and raw_date.isdigit():
+        snap_date = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
+    else:
+        snap_date = raw_date[:10]
+    return reg, reg_by_code, quant, {"records": q_recs, "flows": q_flows}, snap_date
+
+
+def round_for_code(val: float, code: str):
+    if code.isdigit() or code.endswith(".KS") or code.endswith(".KQ") or code == "0167A0" or code.endswith(".T"):
+        return int(round(val))
+    return round(float(val), 2)
 
 # ── Palette & Styles ──────────────────────────────────────────────────────────
 FONT_NAME = "Apple SD Gothic Neo"
@@ -305,6 +329,27 @@ def build_portfolio_table(
 
 
 def build_workbook() -> Path:
+    reg, reg_by_code, quant, qmap, snap_date = load_ssot_and_quant()
+    q_recs = qmap["records"]
+    q_flows = qmap["flows"]
+    mmdd = f"{snap_date[5:7]}/{snap_date[8:10]}"
+
+    def sync_item(item: dict, use_registry_targets: bool = True) -> dict:
+        code = item["ticker"]
+        out = dict(item)
+        rec = q_recs.get(code)
+        if rec and rec.get("price") is not None:
+            out["price"] = round_for_code(rec["price"], code)
+        elif code in reg_by_code and reg_by_code[code].get("anchor_price"):
+            out["price"] = round_for_code(reg_by_code[code]["anchor_price"], code)
+        if use_registry_targets and code in reg_by_code:
+            rx = reg_by_code[code]
+            out["bull"] = round_for_code(rx["bull"], code)
+            out["base"] = round_for_code(rx["base"], code)
+            out["bear"] = round_for_code(rx["bear"], code)
+            out["div_yield"] = float(rx.get("div_yield", out.get("div_yield", 0.0)))
+        return out
+
     wb = openpyxl.Workbook()
 
     # ══════════════════════════════════════════════════════════════════════════
@@ -317,8 +362,8 @@ def build_workbook() -> Path:
     apply_banner(
         ws1,
         24,
-        "보유 7종목 12개월 시나리오 · 손익비 · EV 시뮬레이터 (고정 규칙 적용)",
-        "기준일: 2026-12-24 KRX 마감 종가 (FDR 실측)  |  파란 글씨·연노란 배경 셀을 수정하면 전 시트 EV·손익비·판정·차트가 자동 재계산됨  |  검정 글씨 셀은 수식이므로 직접 수정 금지",
+        "보유 7종목 12개월 시나리오 · 손익비 · EV 시뮬레이터 (SSOT 앵커 동기화)",
+        f"기준일: {snap_date} 최신 종가 (quant_snapshot 자동 연동)  |  목표가: universe_registry.json 정본 잠금(20/50/30 통일)  |  파란 글씨·연노란 셀 수정 시 전 시트 자동 재계산",
     )
 
     # 글로벌 기본 확률 컨트롤 박스 (Row 4 ~ 5)
@@ -376,69 +421,69 @@ def build_workbook() -> Path:
     ws1.row_dimensions[5].height = 22
     ws1.row_dimensions[6].height = 8
 
-    # 보유 7종목 데이터 (2026-12-24 FDR 실측 마감가)
+    # 보유 7종목 데이터 (universe_registry.json SSOT + 최신 종가 자동 동기화)
     held_stocks = [
-        {
+        sync_item({
             "name": "삼성전자",
             "ticker": "005930",
             "category": "메모리 / 자산·수익",
             "price": 183900,
             "amount": 0,
             "div_yield": 0.025,
-            "bull": 350000,
-            "base": 270000,
-            "bear": 140000,
-            "memo": "EPS×PER: 키움 TP 27만(Base)·IBK TP 35만(Bull)·17만 이탈 하단(Bear)",
-        },
-        {
+            "bull": 308000,
+            "base": 232000,
+            "bear": 115000,
+            "memo": "12/27 정본(SSOT): 27E BPS 133.3k×1.74x (28E 정규화 EPS×7.0x)",
+        }),
+        sync_item({
             "name": "SK하이닉스",
             "ticker": "000660",
             "category": "메모리 / 성장가치",
             "price": 1175000,
             "amount": 0,
-            "div_yield": 0.005,
-            "bull": 2300000,
-            "base": 1700000,
-            "bear": 900000,
-            "memo": "EPS×PER: 컨센 평균 270~300만 대비 보수할인(Base 170만·Bull 230만)",
-        },
-        {
+            "div_yield": 0.01,
+            "bull": 2400000,
+            "base": 1620000,
+            "bear": 680000,
+            "memo": "12/27 정본(SSOT): 독립 포렌식(R1~R6)+레드팀 Bear 68만 교정",
+        }),
+        sync_item({
             "name": "HANARO 반도체핵심공정주도주",
             "ticker": "476260",
             "category": "ETF(소부장) / 성장",
             "price": 9035,
             "amount": 0,
             "div_yield": 0.005,
-            "bull": 16500,
-            "base": 12600,
-            "bear": 6800,
-            "memo": "메모리 2사 CapEx 연동 소부장 분산(52주 고점 대비 -49.4%, 보수 베타)",
-        },
-        {
+            "bull": 14800,
+            "base": 11100,
+            "bear": 5250,
+            "memo": "12/27 정본(SSOT): 메모리 2사 CapEx 연동 소부장 분산 ETF",
+        }),
+        sync_item({
             "name": "SOL AI반도체TOP2플러스",
             "ticker": "0167A0",
             "category": "ETF(TOP2+기판)",
             "price": 12240,
             "amount": 0,
             "div_yield": 0.008,
-            "bull": 23500,
-            "base": 17800,
-            "bear": 9300,
-            "memo": "하이닉스·삼성 ~53%+SK스퀘어·기판·장비 10종 압축(-57.7% vs 고점)",
-        },
-        {
+            "bull": 21200,
+            "base": 15600,
+            "bear": 7100,
+            "memo": "12/27 정본(SSOT): 하이닉스·삼성 ~53%+SK스퀘어·기판·장비 10종 압축",
+        }),
+        sync_item({
             "name": "CJ",
             "ticker": "001040",
             "category": "지주사 / 성장가치",
             "price": 124900,
             "amount": 0,
-            "div_yield": 0.0264,
+            "div_yield": 0.0265,
             "bull": 235000,
             "base": 180000,
             "bear": 95000,
-            "memo": "SOTP(올리브영 66.06% 동일기준): 12/24 리포트 검증 목표가(DPS 3,300원)",
-        },
-        {
+            "memo": "12/24 정본 SOTP(올리브영 66.06% 통일 · 20/50/30 교차비교 통일)",
+        }),
+        sync_item({
             "name": "삼성물산",
             "ticker": "028260",
             "category": "지주사 / 자산·수익",
@@ -448,20 +493,20 @@ def build_workbook() -> Path:
             "bull": 510000,
             "base": 440000,
             "bear": 250000,
-            "memo": "SOTP(내재할인 64.2%): 유안타 TP 44만(Base)·51만(Bull)·26F DPS 8,200원",
-        },
-        {
+            "memo": "12/24 정본 SOTP(유안타 TP 44만 · 26F DPS 8,200원 · 20/50/30 통일)",
+        }),
+        sync_item({
             "name": "HDC",
             "ticker": "012630",
             "category": "지주사 / 자산·수익",
             "price": 23750,
             "amount": 0,
-            "div_yield": 0.0189,
+            "div_yield": 0.019,
             "bull": 42400,
             "base": 30300,
             "bear": 18800,
-            "memo": "PBR 밴드(BPS 67,286): Bear 0.28x·Base 0.45x·Bull 0.63x(산업재)",
-        },
+            "memo": "12/24 정본 PBR 밴드(BPS 67,286 · 20/50/30 통일)",
+        }),
     ]
 
     first_r, last_r = build_portfolio_table(
@@ -537,7 +582,7 @@ def build_workbook() -> Path:
         ws2,
         24,
         "미보유 지주사 5종목 · 매도/관찰 2종목 시나리오 비교 (고정 규칙 적용)",
-        "보유종목_시뮬레이터의 공통 확률($D$5:$F$5 = 20%/50%/30%)에 자동 연동됨  |  목표가·현재가는 2026-12-24 마감 종가(FDR) 및 12/24 DART 검증 리포트 기준",
+        f"보유종목_시뮬레이터의 공통 확률($D$5:$F$5 = 20%/50%/30%)에 자동 연동됨  |  현재가: {snap_date} 최신 종가 · 목표가: universe_registry.json 정본",
     )
     ws2.row_dimensions[3].height = 8
 
@@ -559,55 +604,55 @@ def build_workbook() -> Path:
     ws2.row_dimensions[6].height = 8
 
     compare_stocks = [
-        {
+        sync_item({
             "name": "한솔홀딩스",
             "ticker": "004150",
             "category": "지주사(미보유)",
             "price": 3510,
             "amount": 0,
-            "div_yield": 0.0370,
+            "div_yield": 0.0372,
             "bull": 5200,
             "base": 4400,
             "bear": 2900,
-            "memo": "12/24 리포트 기준(BNK 보수 NAV 4,325원, DPS 130원 · 배당 방어 3.7%)",
-        },
-        {
+            "memo": "12/24 정본(BNK 보수 NAV 4,325원 · 배당 3.7% · 20/50/30 통일)",
+        }),
+        sync_item({
             "name": "두산",
             "ticker": "000150",
             "category": "지주사(고베타)",
             "price": 670000,
             "amount": 0,
-            "div_yield": 0.0104,
+            "div_yield": 0.0105,
             "bull": 1650000,
             "base": 1011000,
             "bear": 408000,
-            "memo": "DART 정정 SOTP(주의: 우선주 428만주 차감 미반영·에너빌 담보 1.5조)",
-        },
-        {
+            "memo": "DART 정정 SOTP(우선주 428만주 차감 미반영 주의 · 20/50/30 통일)",
+        }),
+        sync_item({
             "name": "삼성화재",
             "ticker": "000810",
             "category": "금융·지주(미보유)",
             "price": 599000,
             "amount": 0,
-            "div_yield": 0.0424,
+            "div_yield": 0.0478,
             "bull": 840000,
             "base": 740000,
             "bear": 490000,
-            "memo": "iM TP 74만 · 26E DPS 25,400원(4.24%) · 캐노피우스 2.26조 유출 체크",
-        },
-        {
+            "memo": "iM TP 74만 · 캐노피우스 2.26조 유출 체크 · 20/50/30 통일",
+        }),
+        sync_item({
             "name": "F&F홀딩스",
             "ticker": "007700",
             "category": "지주사(대기)",
             "price": 21350,
             "amount": 0,
-            "div_yield": 0.0234,
+            "div_yield": 0.0239,
             "bull": 30400,
             "base": 24900,
             "bear": 17400,
-            "memo": "PBR 0.29/0.41/0.50x(12/18 테일러메이드 불행사 확정 · 19~19.5k 조정 대기)",
-        },
-        {
+            "memo": "PBR 0.29/0.41/0.50x(테일러메이드 불행사 확정 · 20/50/30 통일)",
+        }),
+        sync_item({
             "name": "농심홀딩스",
             "ticker": "072710",
             "category": "지주사(관망)",
@@ -617,9 +662,9 @@ def build_workbook() -> Path:
             "bull": 140000,
             "base": 115000,
             "bear": 82000,
-            "memo": "12/24 리포트 기준(52주 신고가 인접 · 결산배당 3,000원 초과 확인 대기)",
-        },
-        {
+            "memo": "12/24 정본(결산배당 3,000원 초과 확인 대기 · 20/50/30 통일)",
+        }),
+        sync_item({
             "name": "티엘비 (관찰)",
             "ticker": "356860",
             "category": "PCB(12/24 매도)",
@@ -629,9 +674,9 @@ def build_workbook() -> Path:
             "bull": 68000,
             "base": 56000,
             "bear": 34000,
-            "memo": "보수 예시(자유 수정) · 12/24 전량 매도 · 1/10 대만 ABF 월매출 대기",
-        },
-        {
+            "memo": "PCB 정본 연동(12/24 매도 관찰 · 1/10 대만 ABF 월매출 대기)",
+        }),
+        sync_item({
             "name": "파마리서치 (관찰)",
             "ticker": "214450",
             "category": "에스테틱(기매도)",
@@ -642,7 +687,7 @@ def build_workbook() -> Path:
             "base": 290000,
             "bear": 175000,
             "memo": "보수 예시(자유 수정) · 기매도 관찰 · 미국 아마존/리플로라 추세 확인",
-        },
+        }, use_registry_targets=False),
     ]
 
     build_portfolio_table(
@@ -830,7 +875,8 @@ def build_workbook() -> Path:
         ("2. 기본 확률 고정", "모든 종목 초기값: Bull 20% / Base 50% / Bear 30%\n(대칭 비교 시 25% / 50% / 25% 사용)", "상한 규칙: Bull ≤ 30%, Base + Bear ≥ 70%\n금지: 보유 종목 확증 편향으로 Bull 올리기", "보유종목_시뮬레이터 D5:F5 한 곳에서 전 종목 확률 일괄 관리", "시트3에서 4가지 체제 즉시 비교"),
         ("3. 확률 변경 조건", "공식 1차 근거(DART 공시·법 시행령 확정·대형 계약 종결) 발생 시에만 5 ~ 10%p 조정 허용", "금지: 세미나 추정·루머·미확인 행동주의 5% 설로 확률 상향", "예: 27.1월 시행령 산업재 확정 시 HDC Bull 상향 검토", "변경 시 사유·날짜 메모 필수"),
         ("4. 배당(TSR) 분리", "기본 EV와 손익비는 '주가 등락률'만으로 계산하고, 예상 배당수익률은 별도 열(G열)에서 TSR EV에 가산", "금지: 2개 사업연도 배당을 합산해 1년 수익률로 표기 (예: 두산 주의)", "삼성물산: 주가 EV + 26F DPS 8,200원(2.55%) 별도 표기", "현금배당 확정/추정 구분"),
-        ("5. 진입 판단 기준", "보수 확률(20/50/30) 기준 EV ≥ +15% AND Base 손익비 ≥ 1.30배를 통과할 때 적극/유지", "확률 조금만 낮춰도 EV 꺾이면 '확률 문제'가 아니라 '비싼 진입 가격'임", "시트3 역산표에서 1.5배·2.0배 손익비 진입가를 확인 후 분할 매수", "F&F홀딩스 19~19.5k 사례"),
+        ("5. 진입 판단 기준", "보수 확률(20/50/30) 기준 EV ≥ +15% AND Base 손익비 ≥ 1.30배를 통과할 때 적극/유지", "확률 조금만 낮춰도 EV 꺾이면 '확률 문제'가 아니라 '비싼 진입 가격'임", "시트3 역산표에서 1.5배·2.0배 손익비 진입가를 확인 후 분할 매수", "F&F홀딩스 19 ~ 19.5k 사례"),
+        ("6. SSOT 동기화 (Phase 4)", "보유 7종목·지주사·크로스섹터_조종석(75종)의 목표가는 universe_registry.json 정본과 100% 일치시킴", "금지: 구버전(12/24 메모리) 목표가를 신버전(12/27 76사 포렌식)과 혼용", "삼성전자(115k/232k/308k) · SK하이닉스(680k/1,620k/2,400k) · 지주사 20/50/30 통일", "매주 일요일 자동 시세 갱신"),
     ]
     for i, rdata in enumerate(rules_rows):
         r = 5 + i
@@ -857,13 +903,13 @@ def build_workbook() -> Path:
     ws4.row_dimensions[ks_title + 1].height = 24
 
     ks_rows = [
-        ("삼성전자 (005930)", "메모리 브리핑(12/14~24): 키움 27만·다올 30만·IBK 35만·하나 40만·DS 53만·KB 60만", "140,000 / 270,000 / 350,000원", "종가 170,000원 하향 이탈 · HBM4E 지연 · 외인 순매도 장기화", "27.1월 말 이사회(잔여 환원 55~75조 배분)"),
-        ("SK하이닉스 (000660)", "컨센서스(약 270~300만) 보수 할인 · 20조 자사주 완료 공시", "900,000 / 1,700,000 / 2,300,000원", "종가 1,150,000원 하향 이탈 · HBM4 점유율 급감 · S.6088 규제", "빅테크 CapEx·4Q26 실적·미 수출규제"),
-        ("HANARO 반도체핵심공정주도주", "FnGuide 반도체핵심공정주도주(476260) · 브이엠/테스/PSK/ISC/한미반도체 등", "6,800 / 12,600 / 16,500원", "메모리 2사 CapEx 감축 · 관세청 수출/대만 월매출 2개월 급랭", "매월 1·11·21일 관세청 / 10일 대만 매출"),
-        ("SOL AI반도체TOP2플러스", "신한자산운용(0167A0) · 하이닉스/삼성 ~53%+SK스퀘어·기판·장비 10종", "9,300 / 17,800 / 23,500원", "삼성<17만 또는 하이닉스<115만 이탈 · ABF 월매출 2개월 -5%", "매월 10일 대만 ABF 3사 월매출"),
-        ("CJ (001040)", "DART 3Q26·올리브영 감사보고서(66.06%)·iM/BNK 리포트", "95,000 / 180,000 / 235,000원", "종가 95,000원 이탈 · 올리브영 OPM<10% · 자사주 제3자 매각", "27.3월 주총 · 5% 공시 · 27.9월 소각 시한"),
-        ("삼성물산 (028260)", "DART 3Q26(별도 순현금 6,590억)·유안타 SOTP(12/18)", "250,000 / 440,000 / 510,000원", "종가 250,000원 이탈 · 자체 자사주 미실행 · 건설 OPM<5%", "27.1월 말 삼성전자 이사회 · 2~3월 배당"),
-        ("HDC (012630)", "DART 3Q26(순현금 1,549억·잔여 자사주 12.12%)·12/24 리포트", "18,800 / 30,300 / 42,400원", "종가 18,800원 이탈 · DPS 450원 동결 · 수취배당 330억 하회", "27.1월 시행령 · 2~3월 배당/소각 공시"),
+        ("삼성전자 (005930)", "12/27 정본(76사 독립 포렌식) · 27E BPS 133.3k×1.74x", "115,000 / 232,000 / 308,000원", "종가 170,000원 하향 이탈 · 자사주 소각 비중 <30% · 시안 라이선스", "27.1월 말 이사회(잔여 환원 배분)"),
+        ("SK하이닉스 (000660)", "12/27 정본(독립 포렌식 R1~R6 + 레드팀 Bear 68만 교정)", "680,000 / 1,620,000 / 2,400,000원", "종가 1,150,000원 하향 이탈 · HBM4 점유율 급감 · S.6088 규제", "빅테크 CapEx·4Q26 실적·미 수출규제"),
+        ("HANARO 반도체핵심공정주도주", "12/27 정본(FnGuide 476260 · 소부장 분산 ETF)", "5,250 / 11,100 / 14,800원", "메모리 2사 CapEx 감축 · 관세청 수출/대만 월매출 2개월 급랭", "매월 1·11·21일 관세청 / 10일 대만 매출"),
+        ("SOL AI반도체TOP2플러스", "12/27 정본(신한 0167A0 · TOP2 ~53%+기판·장비 10종)", "7,100 / 15,600 / 21,200원", "삼성<17만 또는 하이닉스<115만 이탈 · ABF 월매출 2개월 -5%", "매월 10일 대만 ABF 3사 월매출"),
+        ("CJ (001040)", "DART 3Q26·올리브영 감사보고서(66.06%)·20/50/30 통일", "95,000 / 180,000 / 235,000원", "종가 95,000원 이탈 · 올리브영 OPM<10% · 자사주 제3자 매각", "27.3월 주총 · 5% 공시 · 27.9월 소각 시한"),
+        ("삼성물산 (028260)", "DART 3Q26(별도 순현금 6,590억)·유안타 SOTP·20/50/30 통일", "250,000 / 440,000 / 510,000원", "종가 250,000원 이탈 · 자체 자사주 미실행 · 건설 OPM<5%", "27.1월 말 삼성전자 이사회 · 2~3월 배당"),
+        ("HDC (012630)", "DART 3Q26(순현금 1,549억·잔여 자사주 12.12%)·20/50/30 통일", "18,800 / 30,300 / 42,400원", "종가 18,800원 이탈 · DPS 450원 동결 · 수취배당 330억 하회", "27.1월 시행령 · 2~3월 배당/소각 공시"),
     ]
     for i, kdata in enumerate(ks_rows):
         r = ks_title + 2 + i
@@ -875,6 +921,287 @@ def build_workbook() -> Path:
             cc.border = BORDER_DATA
             cc.font = FONT_DATA_BOLD if col_i == 1 else FONT_DATA
             cc.alignment = AL_CENTER if col_i == 3 else AL_LEFT
+
+    # 인쇄 설정 전 Sheet 5: 크로스섹터_조종석 (5대 섹터 75종 SSOT 통합 라이브 조종석)
+    # ══════════════════════════════════════════════════════════════════════════
+    ws5 = wb.create_sheet("크로스섹터_조종석")
+    ws5.views.sheetView[0].showGridLines = True
+
+    apply_banner(
+        ws5,
+        22,
+        "크로스-섹터 자본배분 조종석 — 5대 섹터 · 29개 세부 분야 · 75종 SSOT 통합",
+        f"시세 기준일: {snap_date} (quant_snapshot)  |  목표가: universe_registry.json 정본 잠금  |  확률: '보유종목_시뮬레이터'!$D$5:$F$5 연동 (20/50/30 통일)  |  정렬: P(1.0) 도달 우선 → TSR EV 내림차순",
+    )
+    ws5.row_dimensions[3].height = 8
+
+    # 상단 매크로 KPI + 공통 확률 연동 바 (Row 4 ~ 5)
+    fx_val = q_recs.get("KRW=X", {}).get("price", 1335.17)
+    tnx_val = q_recs.get("^TNX", {}).get("price", 5.03)
+    sox_val = q_recs.get("^SOX", {}).get("price", 0.0)
+    dram_items = quant.get("dram_spot", {}).get("items", [])
+    ddr5_txt = f"${dram_items[0]['avg_usd']:.2f} ({dram_items[0]['chg_1m']:+.1f}% 1M)" if dram_items else "—"
+
+    kpi_cells = [
+        (1, 2, "통일 Bull / Base / Bear 확률", f"='보유종목_시뮬레이터'!D5"),
+        (3, 3, "Base 확률", "='보유종목_시뮬레이터'!E5"),
+        (4, 4, "Bear 확률", "='보유종목_시뮬레이터'!F5"),
+        (5, 6, "USD/KRW 환율", round(float(fx_val), 2)),
+        (7, 8, "미 10Y 국채금리", round(float(tnx_val) / 100.0, 4)),
+        (9, 10, "SOX 지수", round(float(sox_val), 1)),
+        (11, 13, "DDR5 16Gb 현물 (InvestBot)", ddr5_txt),
+        (14, 22, "사용 가이드", "파란 U열(배분금, 만원)에 섹터 간 목표 자본을 입력하면 상단 섹터별 실제 비중과 합계가 자동 계산됨. 목표가 수정은 Anchor-and-Bridge 규율에 따라 universe_registry.json 갱신 후 재생성 권장."),
+    ]
+    for c_s, c_e, lbl_txt, val_obj in kpi_cells:
+        if c_e > c_s:
+            ws5.merge_cells(start_row=4, start_column=c_s, end_row=4, end_column=c_e)
+            ws5.merge_cells(start_row=5, start_column=c_s, end_row=5, end_column=c_e)
+        lh = ws5.cell(4, c_s, lbl_txt)
+        lh.font, lh.fill, lh.alignment, lh.border = FONT_HDR, FILL_SUB, AL_CENTER, BORDER_HEADER
+        vv = ws5.cell(5, c_s, val_obj)
+        vv.fill, vv.alignment, vv.border = FILL_ALT, AL_CENTER if c_s <= 13 else AL_LEFT, BORDER_DATA
+        vv.font = FONT_DATA_BOLD if c_s <= 13 else FONT_NOTE
+        if c_s in (1, 3, 4):
+            vv.number_format = FMT_PCT_PLAIN
+        elif c_s == 7:
+            vv.number_format = "0.00%"
+        elif c_s == 5:
+            vv.number_format = "#,##0.00"
+        elif c_s == 9:
+            vv.number_format = "#,##0.0"
+    ws5.row_dimensions[4].height = 20
+    ws5.row_dimensions[5].height = 24
+    ws5.row_dimensions[6].height = 8
+
+    # Section A: 섹터별 자본배분 요약표 (Rows 7 ~ 12)
+    sec_list = ["메모리", "전력기기", "지주사", "PCB", "보안"]
+    sec_caps = {"메모리": 0.35, "전력기기": 0.18, "지주사": 0.25, "PCB": 0.12, "보안": 0.10}
+    anchored = list(reg.get("anchored_items", []))
+
+    def sort_key(it: dict) -> tuple:
+        c = it["code"]
+        rec = q_recs.get(c)
+        px = float(rec["price"]) if rec and rec.get("price") else float(it.get("anchor_price") or 0)
+        p10 = float(it.get("p10") or 0)
+        reached = 1 if (px > 0 and p10 > 0 and px <= p10) else 0
+        bull, base, bear = float(it.get("bull") or 0), float(it.get("base") or 0), float(it.get("bear") or 0)
+        div = float(it.get("div_yield") or 0)
+        ev = ((0.2 * bull + 0.5 * base + 0.3 * bear) / px - 1.0 + div) if px > 0 else -999
+        return (-reached, -ev)
+
+    anchored.sort(key=sort_key)
+    m_hdr = 14
+    m_r1 = m_hdr + 1
+    m_r2 = m_r1 + len(anchored) - 1
+
+    sum_headers = [
+        (1, 2, "섹터"),
+        (3, 3, "앵커 수"),
+        (4, 4, "P(1.0) 도달"),
+        (5, 5, "적극/유지"),
+        (6, 6, "평균 TSR EV"),
+        (7, 7, "최고 TSR EV"),
+        (8, 8, "권장 상한%"),
+        (9, 9, "배분금(만원)"),
+        (10, 10, "현재 비중%"),
+        (11, 12, "한도 상태"),
+    ]
+    for c_s, c_e, htxt in sum_headers:
+        if c_e > c_s:
+            ws5.merge_cells(start_row=7, start_column=c_s, end_row=7, end_column=c_e)
+        hc = ws5.cell(7, c_s, htxt)
+        hc.font, hc.fill, hc.alignment, hc.border = FONT_HDR, FILL_HEADER, AL_CENTER, BORDER_HEADER
+    ws5.row_dimensions[7].height = 24
+
+    for idx_s, sname in enumerate(sec_list):
+        sr = 8 + idx_s
+        rf = FILL_WHITE if idx_s % 2 == 0 else FILL_ALT
+        ws5.merge_cells(start_row=sr, start_column=1, end_row=sr, end_column=2)
+        ws5.merge_cells(start_row=sr, start_column=11, end_row=sr, end_column=12)
+        ws5.cell(sr, 1, sname).font = FONT_DATA_BOLD
+        ws5.cell(sr, 1).alignment = AL_CENTER
+        ws5.cell(sr, 3, f'=COUNTIF($A${m_r1}:$A${m_r2},A{sr})').number_format = "#,##0"
+        ws5.cell(sr, 4, f'=COUNTIFS($A${m_r1}:$A${m_r2},A{sr},$R${m_r1}:$R${m_r2},"<=0")').number_format = "#,##0"
+        ws5.cell(sr, 5, f'=COUNTIFS($A${m_r1}:$A${m_r2},A{sr},$S${m_r1}:$S${m_r2},"적극/유지")').number_format = "#,##0"
+        ws5.cell(sr, 6, f'=IFERROR(AVERAGEIF($A${m_r1}:$A${m_r2},A{sr},$P${m_r1}:$P${m_r2}),0)').number_format = FMT_PCT1
+        ws5.cell(sr, 7, f'=IFERROR(_xlfn.MAXIFS($P${m_r1}:$P${m_r2},$A${m_r1}:$A${m_r2},A{sr}),0)').number_format = FMT_PCT1
+        c_cap = ws5.cell(sr, 8, sec_caps[sname])
+        c_cap.number_format = FMT_PCT_PLAIN
+        ws5.cell(sr, 9, f'=SUMIF($A${m_r1}:$A${m_r2},A{sr},$U${m_r1}:$U${m_r2})').number_format = FMT_MAN
+        ws5.cell(sr, 10, f'=IF($I$13>0,I{sr}/$I$13,0)').number_format = FMT_PCT_PLAIN
+        ws5.cell(sr, 11, f'=IF(I{sr}=0,"미배분",IF(J{sr}>H{sr},"상한 초과","한도 내"))').alignment = AL_CENTER
+        for cc_i in range(1, 13):
+            cc = ws5.cell(sr, cc_i)
+            cc.border = BORDER_DATA
+            cc.fill = FILL_INPUT if cc_i == 8 else rf
+            if cc_i == 8:
+                cc.font = FONT_INPUT
+                cc.alignment = AL_CENTER
+            elif cc_i in (3, 4, 5):
+                cc.font = FONT_DATA_BOLD
+                cc.alignment = AL_CENTER
+            elif cc_i in (6, 7, 9, 10):
+                cc.font = FONT_DATA_BOLD if cc_i in (6, 10) else FONT_DATA
+                cc.alignment = AL_RIGHT
+            elif cc_i == 11:
+                cc.font = FONT_DATA_BOLD
+        ws5.row_dimensions[sr].height = 22
+
+    # 합계 row 13
+    ws5.merge_cells("A13:B13")
+    ws5.merge_cells("K13:L13")
+    ws5.cell(13, 1, "전 섹터 합계 / 평균").alignment = AL_CENTER
+    ws5.cell(13, 3, "=SUM(C8:C12)").number_format = "#,##0"
+    ws5.cell(13, 4, "=SUM(D8:D12)").number_format = "#,##0"
+    ws5.cell(13, 5, "=SUM(E8:E12)").number_format = "#,##0"
+    ws5.cell(13, 6, f"=AVERAGE($P${m_r1}:$P${m_r2})").number_format = FMT_PCT1
+    ws5.cell(13, 7, f"=MAX($P${m_r1}:$P${m_r2})").number_format = FMT_PCT1
+    ws5.cell(13, 8, "=SUM(H8:H12)").number_format = FMT_PCT_PLAIN
+    ws5.cell(13, 9, "=SUM(I8:I12)").number_format = FMT_MAN
+    ws5.cell(13, 10, "=SUM(J8:J12)").number_format = FMT_PCT_PLAIN
+    ws5.cell(13, 11, '=IF(ABS(H13-1)>0.001,"상한합≠100%","OK")').alignment = AL_CENTER
+    for cc_i in range(1, 13):
+        cc = ws5.cell(13, cc_i)
+        cc.fill = FILL_TOTAL
+        cc.border = BORDER_TOTAL
+        cc.font = FONT_DATA_BOLD
+        if cc_i in (3, 4, 5, 8):
+            cc.alignment = AL_CENTER
+        elif cc_i in (6, 7, 9, 10):
+            cc.alignment = AL_RIGHT
+    ws5.row_dimensions[13].height = 22
+
+    # 우측 미니 차트 (M7:V13) — 섹터별 평균 vs 최고 TSR EV
+    ch5 = BarChart()
+    ch5.type = "col"
+    ch5.grouping = "clustered"
+    ch5.title = "5대 섹터 평균 TSR EV vs 최고 TSR EV (20/50/30 통일)"
+    ch5.y_axis.number_format = "0%"
+    ch5.width = 22
+    ch5.height = 5.4
+    ch5.add_data(Reference(ws5, min_col=6, max_col=7, min_row=7, max_row=12), titles_from_data=True)
+    ch5.set_categories(Reference(ws5, min_col=1, min_row=8, max_row=12))
+    for s, col_hex in zip(ch5.series, ["2563EB", "16A34A"]):
+        s.graphicalProperties.solidFill = col_hex
+    ch5.legend.position = "r"
+    ws5.add_chart(ch5, "M7")
+
+    # Section B: 전 섹터 75종 통합 매트릭스 (Header Row 14, Data 15..89)
+    c_headers = [
+        ("섹터", 10),
+        ("세부 분야", 16),
+        ("종목명", 20),
+        ("코드", 10),
+        ("통화", 7),
+        ("티어/보유", 12),
+        (f"현재가\n({mmdd})", 11.5),
+        ("5D\n등락", 8.5),
+        ("52W\n고점대비", 9),
+        ("외인5D\n(억 원)", 9.5),
+        ("배당률\n(예상)", 8),
+        ("Bull\n목표가", 11),
+        ("Base\n목표가", 11),
+        ("Bear\n목표가", 11),
+        ("Base\n손익비", 9),
+        ("TSR EV\n(배당포함)", 10),
+        ("P(1.0)\n진입가", 11),
+        ("P(1.0)\n괴리%", 9),
+        ("판정\n(자동)", 11),
+        ("가격EV\n(배당제외)", 9.5),
+        ("배분금\n(만원)", 10.5),
+        ("공식 / 주의 메모", 34),
+    ]
+    for ci, (label, width) in enumerate(c_headers, start=1):
+        cell = ws5.cell(m_hdr, ci, label)
+        cell.font, cell.fill, cell.alignment, cell.border = FONT_HDR, FILL_HEADER, AL_CENTER, BORDER_HEADER
+        cur_w = ws5.column_dimensions[get_column_letter(ci)].width or 0
+        if width > cur_w:
+            ws5.column_dimensions[get_column_letter(ci)].width = width
+    ws5.row_dimensions[m_hdr].height = 30
+
+    for idx_i, it in enumerate(anchored):
+        rr = m_r1 + idx_i
+        rf = FILL_WHITE if idx_i % 2 == 0 else FILL_ALT
+        code = it["code"]
+        rec = q_recs.get(code)
+        fl = q_flows.get(code)
+        live_px = round_for_code(float(rec["price"]), code) if (rec and rec.get("price") is not None) else round_for_code(float(it.get("anchor_price") or 0), code)
+        chg5 = float(rec["chg_5d"]) / 100.0 if (rec and rec.get("chg_5d") is not None) else None
+        h52 = float(rec["from_52w_high"]) / 100.0 if (rec and rec.get("from_52w_high") is not None) else None
+        frgn5 = float(fl["frgn_5d_eok"]) if (fl and fl.get("frgn_5d_eok") is not None) else None
+        num_fmt_px = "#,##0" if it.get("currency") in ("KRW", "JPY") else "#,##0.00"
+        tier_txt = f"★보유" if it.get("held") else str(it.get("tier") or "")
+
+        ws5.cell(rr, 1, it["sector"]).alignment = AL_CENTER
+        ws5.cell(rr, 2, it.get("sub_sector", "")).alignment = AL_LEFT
+        ws5.cell(rr, 3, it["name"]).alignment = AL_LEFT
+        ws5.cell(rr, 4, code).alignment = AL_CENTER
+        ws5.cell(rr, 5, it.get("currency", "KRW")).alignment = AL_CENTER
+        ws5.cell(rr, 6, tier_txt).alignment = AL_CENTER
+
+        cpx = ws5.cell(rr, 7, live_px)
+        cpx.number_format = num_fmt_px
+        c5d = ws5.cell(rr, 8, chg5 if chg5 is not None else "—")
+        c5d.number_format = FMT_PCT1 if chg5 is not None else "@"
+        ch52 = ws5.cell(rr, 9, h52 if h52 is not None else "—")
+        ch52.number_format = FMT_PCT1 if h52 is not None else "@"
+        cfl = ws5.cell(rr, 10, frgn5 if frgn5 is not None else "—")
+        cfl.number_format = "+#,##0;-#,##0;0" if frgn5 is not None else "@"
+        cdiv = ws5.cell(rr, 11, float(it.get("div_yield") or 0.0))
+        cdiv.number_format = FMT_PCT_PLAIN
+
+        cbull = ws5.cell(rr, 12, round_for_code(float(it["bull"]), code))
+        cbase = ws5.cell(rr, 13, round_for_code(float(it["base"]), code))
+        cbear = ws5.cell(rr, 14, round_for_code(float(it["bear"]), code))
+        for cp in (cbull, cbase, cbear):
+            cp.number_format = num_fmt_px
+
+        # Formulas linked to 보유종목_시뮬레이터!$D$5:$F$5
+        ws5.cell(rr, 15, f'=IF(AND(G{rr}>N{rr},G{rr}>0),(M{rr}-G{rr})/(G{rr}-N{rr}),"-")').number_format = FMT_RATIO
+        ws5.cell(rr, 16, f'=T{rr}+K{rr}').number_format = FMT_PCT1
+        ws5.cell(rr, 17, f'=(M{rr}+N{rr})/2').number_format = num_fmt_px
+        ws5.cell(rr, 18, f'=IF(Q{rr}>0,(G{rr}-Q{rr})/Q{rr},0)').number_format = FMT_PCT1
+        ws5.cell(rr, 19, f'=IF(AND(T{rr}>=0.15,ISNUMBER(O{rr}),O{rr}>=1.3),"적극/유지",IF(AND(T{rr}>=0.05,ISNUMBER(O{rr}),O{rr}>=1),"선별/보유","조정대기"))').alignment = AL_CENTER
+        ws5.cell(rr, 20, f'=IF(G{rr}>0,(L{rr}*$A$5+M{rr}*$C$5+N{rr}*$D$5)/G{rr}-1,0)').number_format = FMT_PCT1
+        camt = ws5.cell(rr, 21, 0)
+        camt.number_format = FMT_MAN
+        memo_str = str(it.get("formula") or "")
+        if it.get("sector_trap"):
+            memo_str = f"{memo_str} | 주의: {str(it['sector_trap'])[:60]}"
+        ws5.cell(rr, 22, memo_str).alignment = AL_LEFT
+
+        for ci in range(1, 23):
+            cc = ws5.cell(rr, ci)
+            cc.border = BORDER_DATA
+            cc.fill = FILL_INPUT if ci in (7, 21) else rf
+            if ci in (7, 21):
+                cc.font = FONT_INPUT
+                cc.alignment = AL_RIGHT
+            elif ci == 3:
+                cc.font = FONT_DATA_BOLD
+            elif ci in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20):
+                cc.font = FONT_DATA_BOLD if ci in (15, 16) else FONT_DATA
+                cc.alignment = AL_RIGHT
+            elif ci == 19:
+                cc.font = FONT_DATA_BOLD
+            elif ci == 22:
+                cc.font = FONT_NOTE
+            else:
+                cc.font = FONT_DATA
+        ws5.row_dimensions[rr].height = 22
+
+    # 조건부 서식 (Sheet 5)
+    ws5.conditional_formatting.add(f"R{m_r1}:R{m_r2}", CellIsRule(operator="lessThanOrEqual", formula=["0"], fill=FILL_GREEN, font=FONT_GREEN))
+    ws5.conditional_formatting.add(f"P{m_r1}:P{m_r2}", CellIsRule(operator="greaterThanOrEqual", formula=["0.15"], fill=FILL_GREEN, font=FONT_GREEN))
+    ws5.conditional_formatting.add(f"P{m_r1}:P{m_r2}", CellIsRule(operator="between", formula=["0.05", "0.1499"], fill=FILL_YELLOW, font=FONT_YELLOW))
+    ws5.conditional_formatting.add(f"P{m_r1}:P{m_r2}", CellIsRule(operator="lessThan", formula=["0.05"], fill=FILL_RED, font=FONT_RED))
+    ws5.conditional_formatting.add(f"S{m_r1}:S{m_r2}", CellIsRule(operator="equal", formula=['"적극/유지"'], fill=FILL_GREEN, font=FONT_GREEN))
+    ws5.conditional_formatting.add(f"S{m_r1}:S{m_r2}", CellIsRule(operator="equal", formula=['"선별/보유"'], fill=FILL_YELLOW, font=FONT_YELLOW))
+    ws5.conditional_formatting.add(f"S{m_r1}:S{m_r2}", CellIsRule(operator="equal", formula=['"조정대기"'], fill=FILL_RED, font=FONT_RED))
+    ws5.conditional_formatting.add("K8:L12", CellIsRule(operator="equal", formula=['"상한 초과"'], fill=FILL_RED, font=FONT_RED))
+    ws5.conditional_formatting.add("K8:L12", CellIsRule(operator="equal", formula=['"한도 내"'], fill=FILL_GREEN, font=FONT_GREEN))
+    ws5.auto_filter.ref = f"A{m_hdr}:V{m_r2}"
+    ws5.freeze_panes = f"G{m_r1}"
 
     # 인쇄 설정 (모든 시트 A4 가로 1페이지 맞춤)
     for ws in wb.worksheets:

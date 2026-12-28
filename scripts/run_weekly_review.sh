@@ -41,6 +41,8 @@ fi
 {
   echo "[STEP 0] Running weekly quant snapshot collector..."
   python3 "${WORKDIR}/scripts/fetch_quant_snapshot.py" || echo "[WARN] quant snapshot failed (continuing weekly review)"
+  echo "[STEP 0-B] Refreshing latest prices in 5 sector + portfolio Excel workbooks..."
+  python3 "${WORKDIR}/scripts/refresh_excel_prices.py" || echo "[WARN] excel price refresh failed (continuing weekly review)"
   log_active_agy_account
 } >> "${LOG_FILE}" 2>&1
 

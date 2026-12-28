@@ -65,17 +65,63 @@ def fetch_remote_sizes(opts: list[str]) -> dict[str, int]:
     return remote
 
 
+def collect_research_os_files() -> dict[str, Path]:
+    files: dict[str, Path] = {}
+    candidates = [
+        ("universe_registry.json", WORKDIR / "universe_registry.json"),
+        ("quant_snapshot_latest.json", WORKDIR / "scripts" / "logs" / "quant_snapshot_latest.json"),
+        ("dart_filings_latest.json", WORKDIR / "scripts" / "logs" / "dart_filings_latest.json"),
+    ]
+    for sector in ("메모리", "전력기기", "지주사", "PCB", "보안"):
+        p = WORKDIR / sector / f"00_{sector}_섹터_지식교과서.md"
+        if p.is_file():
+            candidates.append((f"bibles/{sector}.md", p))
+    for rel, path in candidates:
+        if path.is_file():
+            files[rel] = path
+    return files
+
+
+def sync_research_os(opts: list[str]) -> None:
+    os_files = collect_research_os_files()
+    if not os_files:
+        return
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for rel, path in os_files.items():
+            data = path.read_bytes()
+            ti = tarfile.TarInfo(rel)
+            ti.size = len(data)
+            tf.addfile(ti, io.BytesIO(data))
+    subprocess.run(
+        ["ssh", *opts, "docker exec -i investbot-research-api-1 sh -c 'mkdir -p /state/research_os/bibles && tar -xzf - -C /state/research_os'"],
+        input=buf.getvalue(),
+        timeout=30,
+        check=True,
+    )
+    subprocess.run(
+        ["ssh", *opts, "docker exec investbot-research-api-1 chown -R investbot:investbot /state/research_os"],
+        timeout=20,
+        check=True,
+    )
+    print(f"[SYNC_RESEARCH_OS] Synced {len(os_files)} files to Oracle /state/research_os.")
+
+
 def main() -> int:
     local_files = collect_local_files()
-    if not local_files:
-        print("[SYNC_INDEPTH] No local Neon indepth reports found.")
-        return 0
-
     opts = ssh_opts()
     try:
         remote_sizes = fetch_remote_sizes(opts)
     except Exception as exc:
         print(f"[SYNC_INDEPTH] Oracle unreachable (will retry next run): {exc}")
+        return 0
+
+    if not local_files:
+        print("[SYNC_INDEPTH] No local Neon indepth reports found.")
+        try:
+            sync_research_os(opts)
+        except Exception as exc:
+            print(f"[SYNC_RESEARCH_OS] Failed: {exc}")
         return 0
 
     to_upload: list[tuple[str, bytes]] = []
@@ -89,43 +135,47 @@ def main() -> int:
 
     if not to_upload:
         print(f"[SYNC_INDEPTH] Up-to-date ({len(local_files)} files on Oracle).")
-        return 0
+    else:
+        print(f"[SYNC_INDEPTH] Uploading {len(to_upload)} new/updated files to Oracle /state/indepth...")
+        i = 0
+        batch_num = 0
+        while i < len(to_upload):
+            batch: list[tuple[str, bytes]] = []
+            cur = 0
+            while i < len(to_upload) and len(batch) < 50:
+                rel, data = to_upload[i]
+                if batch and cur + len(data) > MAX_BATCH_BYTES:
+                    break
+                batch.append((rel, data))
+                cur += len(data)
+                i += 1
 
-    print(f"[SYNC_INDEPTH] Uploading {len(to_upload)} new/updated files to Oracle /state/indepth...")
-    i = 0
-    batch_num = 0
-    while i < len(to_upload):
-        batch: list[tuple[str, bytes]] = []
-        cur = 0
-        while i < len(to_upload) and len(batch) < 50:
-            rel, data = to_upload[i]
-            if batch and cur + len(data) > MAX_BATCH_BYTES:
-                break
-            batch.append((rel, data))
-            cur += len(data)
-            i += 1
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+                for rel, data in batch:
+                    ti = tarfile.TarInfo(rel)
+                    ti.size = len(data)
+                    tf.addfile(ti, io.BytesIO(data))
 
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-            for rel, data in batch:
-                ti = tarfile.TarInfo(rel)
-                ti.size = len(data)
-                tf.addfile(ti, io.BytesIO(data))
+            subprocess.run(
+                ["ssh", *opts, "docker exec -i investbot-research-api-1 sh -c 'mkdir -p /state/indepth && tar -xzf - -C /state/indepth'"],
+                input=buf.getvalue(),
+                timeout=30,
+                check=True,
+            )
+            batch_num += 1
 
         subprocess.run(
-            ["ssh", *opts, "docker exec -i investbot-research-api-1 sh -c 'mkdir -p /state/indepth && tar -xzf - -C /state/indepth'"],
-            input=buf.getvalue(),
-            timeout=30,
+            ["ssh", *opts, "docker exec investbot-research-api-1 chown -R investbot:investbot /state/indepth"],
+            timeout=20,
             check=True,
         )
-        batch_num += 1
+        print(f"[SYNC_INDEPTH] Done ({len(to_upload)} files in {batch_num} batches).")
 
-    subprocess.run(
-        ["ssh", *opts, "docker exec investbot-research-api-1 chown -R investbot:investbot /state/indepth"],
-        timeout=20,
-        check=True,
-    )
-    print(f"[SYNC_INDEPTH] Done ({len(to_upload)} files in {batch_num} batches).")
+    try:
+        sync_research_os(opts)
+    except Exception as exc:
+        print(f"[SYNC_RESEARCH_OS] Failed: {exc}")
     return 0
 
 

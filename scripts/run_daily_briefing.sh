@@ -56,8 +56,8 @@ fi
 {
   echo "[STEP 0-A1] Running cross-sector quant snapshot + flow collector..."
   python3 "${WORKDIR}/scripts/fetch_quant_snapshot.py" || echo "[WARN] quant snapshot failed (continuing briefing)"
-  echo "[STEP 0-A2] Running InvestBot OpenDART filings scanner..."
-  python3 "${WORKDIR}/scripts/fetch_dart_filings.py" --days 4 || echo "[WARN] dart filings scan failed (continuing briefing)"
+  echo "[STEP 0-A2] Running InvestBot OpenDART filings scanner (Telegram ON)..."
+  python3 "${WORKDIR}/scripts/fetch_dart_filings.py" --days 4 --notify-telegram || echo "[WARN] dart filings scan failed (continuing briefing)"
   echo "[STEP 0-B] Scanning 인뎁스리포트/inbox/ via Hydrogen PDF extractor..."
   python3 "${WORKDIR}/scripts/extract_indepth_pdf.py" --scan-inbox || echo "[WARN] Hydrogen inbox scan failed (continuing briefing)"
   log_active_agy_account
