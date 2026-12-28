@@ -49,6 +49,7 @@ description: >-
      - **① 시장 선반영 수준**: `저평가 / 적정 / 과열` 판정 + 현재 주가가 암묵적으로 가정하는 시장 기대치 한 줄 풀이
      - **② If-Then 행동 트리거**: 추가·분할 매수(호재 확인) / 비중 절반 축소(1차 경계) / 전량 청산(Kill-Switch) 조건
      - **③ 내 포트폴리오 궁합 & 비중 티어**: 기존 보유 종목(반도체·지주사 등)과의 동조도(`높음 · 보통 · 분산/헤지`) + 권장 비중 구간(`0% 대기 / 3 ~ 5% 위성 / 5 ~ 10% 핵심`, 동종 중복 시 택1 원칙)
+   - **실전 실행·어닝 도구 연동 (`Phase 3`)**: 모든 섹터 리포트 최상단에 **`1페이지 실전 주문 카드`**, 핵심 기업 본문에 **`영업 레버리지 3단 스트레스 표` + `과거 직전 불황기 OPM 저점·주가 MDD·회복 기간`**을 의무 수록함. 상세 템플릿: [references/pre_trade_and_earnings_templates.md](./references/pre_trade_and_earnings_templates.md) (`60초 Pre-Trade Gate` · `4Q26 어닝 5분 해부기` · `scripts/fetch_earnings_pack.py`).
    - **엑셀 시뮬레이터 전담 (Sheet 4 ~ 6 참고 계산기)**: 정밀 정량 검증이 필요할 때 사용자가 직접 숫자를 바꿔 테스트할 수 있도록 **3대 확률 엔진(① 시장 내재확률 & 5팩터 기저율, ② 3시나리오 베이지안 드롭다운 업데이터, ③ 1/4 켈리 + 2.5% 손실캡 + 기존 보유 종목 2개년 실측 상관관계 히트맵 & `N_eff`)**은 엑셀 시뮬레이터 뒷 시트(`Sheet 4 ~ 6`)에 분리해 유지함.
 
 ---
@@ -103,7 +104,7 @@ description: >-
 > **역할 분담 원칙**: 본문 리포트는 **고정 규칙 손익비(`20/50/30`) + 직관적 확률·실행 3줄 박스(시장 기대치 · If-Then 행동 기준 · 보유주 동조도 및 비중 구간)**만 간결하게 제시해 펀더멘털 가독성을 지키며, 아래 3대 확률 엔진의 정밀 수식(`Max Bear%` · `5팩터 기저율` · `우도비 베이지안` · `1/4 켈리` · `상관계수 히트맵 & N_eff`)은 **엑셀 시뮬레이터(`Sheet 4 ~ 6`)에서 실시간 계산**함.
 - **목표가 산정 공식 (섹터별 세부 분야 고정 공식 의무 적용 · `universe_registry.json` 연동)**:
   - **메모리·사이클**: [references/memory_sector_adaptation.md](./references/memory_sector_adaptation.md) (`IDM 이중 앵커` · `P vs Q` · 순수소각 · 지정학 3트랙)
-  - **전력기기·미국 전력망**: [references/power_sector_adaptation.md](./references/power_sector_adaptation.md) (잔고·B2B·`28~29E` 정상화 OPM · 건설PF SOTP · 수출 중량/단가 분해)
+  - **전력기기·미국 전력망**: [references/power_sector_adaptation.md](./references/power_sector_adaptation.md) (잔고·B2B·`28 ~ 29E` 정상화 OPM · 건설PF SOTP · 수출 중량/단가 분해)
   - **지주사·밸류업**: [references/holding_sector_adaptation.md](./references/holding_sector_adaptation.md) (실질 `SOTP NAV` · 별도 배당커버리지 · 보험 `P/EV+K-ICS` · **`20/50/30` 통일** · 상관 프록시 감사)
   - **PCB·반도체 기판**: [references/pcb_sector_adaptation.md](./references/pcb_sector_adaptation.md) (글로벌 횡단 `11.94x` · 캐파 자기잠식 · `28E` 감가 BEP · 영구 CB/우선주 분모 교정)
   - **보안·미국 안보 정책**: [references/security_sector_adaptation.md](./references/security_sector_adaptation.md) (`EV/Strict FCF[SBC차감]` · `Rule of 40` · `Type A/B` · 역상관 방패)
@@ -144,6 +145,7 @@ description: >-
 
 ### 5단계: 리포트 저장 · Notion 업로드 (`투자 기록` 메인 + `기업·산업 노트` 개별 카드)
 - **`universe_registry.json` 앵커 갱신 & `±5%` 변동 브릿지 기록**: 목표가 변경 종목은 반드시 `valuation_history`에 `prev_base · new_base · driver(4요인) · 1차 근거`를 누적 기록한 뒤 `universe_registry.json`을 갱신함.
+- **팔로업 트래커 & 지식교과서 자동 동기화**: 종료 시 해당 섹터의 **`<섹터>_주간_팔로업_트래커.md`** 기준선과 **`00_<섹터>_섹터_지식교과서.md`**(산업 규칙 변화·신규 함정)를 동시 업데이트함.
 - 메모리 분석은 순위표·관찰·비교·사전 제외 명단을 [메모리 기업 풀](../../../메모리/메모리_기업_풀.md)과 대조함. 새로 찾은 기업은 코드·티커 중복을 확인해 근거와 함께 추가하고, 기존 기업의 분류·재검토 조건 변화는 이력에 남김. 팩트체크에 신규·변경 내역을 요약함.
 - 로컬 저장: `<섹터폴더>/(YYYYMMDD) <섹터명> 시나리오별 손익비 최우수 기업 투자 리포트.md` (내용 충실 정본 · 분량 유연 적용 · 거시 사이클별 현금 비중 가이드 포함) + `(YYYYMMDD) <섹터명> 투자 리포트 원문 대조 및 팩트체크.md` (원문·탈락주·출처 상세 포함) + [`../../../투자아이디어_라이브러리.md`](../../../투자아이디어_라이브러리.md) 진화 로그에 신규 검증 패턴·함정 1 ~ 2줄 누적 기록.
 - Notion 업로드:
