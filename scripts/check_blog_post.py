@@ -97,7 +97,23 @@ def _split_pipe_row(line: str) -> list[str]:
     return [c.strip() for c in s.split("|")]
 
 
-def check_file(path: Path, short_mode: bool = False) -> int:
+def _extract_chapters(text: str) -> dict[int, int]:
+    """`## 1.` ~ `## N.` 챕터별 글자수(공백 포함)를 집계함."""
+    parts = re.split(r"(?m)^(?=## \d+\.)", text)
+    chapters: dict[int, int] = {}
+    for p in parts:
+        m = re.match(r"^## (\d+)\.", p)
+        if m:
+            chapters[int(m.group(1))] = len(p)
+    return chapters
+
+
+def check_file(
+    path: Path,
+    short_mode: bool = False,
+    mode: str = "company",
+    strict_depth: bool = False,
+) -> int:
     if not path.is_file():
         print(f"[FAIL] 파일 없음: {path}", file=sys.stderr)
         return 1
@@ -183,19 +199,72 @@ def check_file(path: Path, short_mode: bool = False) -> int:
     ]
     avg_para = round(sum(len(p) for p in paras) / len(paras), 1) if paras else 0.0
 
+    chapters = _extract_chapters(text)
+    depth_sink = errors if strict_depth else warnings
+    depth_summary = ""
+
     if short_mode:
         if total_chars < 2200 or total_chars > 4800:
             warnings.append(f"글자수 {total_chars:,}자 (요약형 권장 2,800 ~ 4,500자)")
+    elif mode == "sector":
+        c1 = chapters.get(1, 0)
+        c2 = chapters.get(2, 0)
+        intro_chars = c1 + c2
+        intro_pct = (intro_chars / total_chars * 100.0) if total_chars else 0.0
+        depth_summary = f" | 산업도입(1+2장): {intro_chars:,}자 ({intro_pct:.1f}%)"
+        if total_chars < 18000:
+            depth_sink.append(f"섹터 리포트 글자수 {total_chars:,}자 (권장 18,000자 이상)")
+        if total_chars > 50000:
+            if intro_chars < 10000:
+                depth_sink.append(
+                    f"대형 섹터 리포트 도입부(1+2장 산업 내용·현황) {intro_chars:,}자 — 권장 최소 10,000자 이상"
+                )
+        else:
+            if intro_chars < 5000:
+                depth_sink.append(
+                    f"섹터 도입부(1+2장 산업 내용·현황) {intro_chars:,}자 — 권장 최소 5,000자 이상 (목표 5,000 ~ 8,000자+)"
+                )
+            if intro_pct < 22.0:
+                depth_sink.append(
+                    f"섹터 도입부 비중 {intro_pct:.1f}% — 권장 25 ~ 35% (최소 22% 이상)"
+                )
     else:
-        if total_chars < 14000 or total_chars > 25000:
-            warnings.append(f"글자수 {total_chars:,}자 (풀버전 딥다이브 권장 15,000 ~ 22,000자)")
+        c1 = chapters.get(1, 0)
+        c3 = chapters.get(3, 0)
+        c13 = c1 + c3
+        c1_pct = (c1 / total_chars * 100.0) if total_chars else 0.0
+        c3_pct = (c3 / total_chars * 100.0) if total_chars else 0.0
+        c13_pct = (c13 / total_chars * 100.0) if total_chars else 0.0
+        depth_summary = (
+            f" | 1장(사업): {c1:,}자({c1_pct:.1f}%)"
+            f" · 3장(해자): {c3:,}자({c3_pct:.1f}%)"
+            f" · 1+3장: {c13:,}자({c13_pct:.1f}%)"
+        )
+        if total_chars < 22000 or total_chars > 32000:
+            depth_sink.append(
+                f"글자수 {total_chars:,}자 (신규·업데이트 권장 22,000 ~ 32,000자, 목표 25,000 ~ 28,000자)"
+            )
+        if c1 < 4500:
+            depth_sink.append(
+                f"1장(사업의 내용) {c1:,}자({c1_pct:.1f}%) — 권장 최소 4,500자 이상 (목표 5,000 ~ 6,500자 / 22 ~ 25%)"
+            )
+        if c3 < 3500:
+            depth_sink.append(
+                f"3장(차별성·경제적 해자) {c3:,}자({c3_pct:.1f}%) — 권장 최소 3,500자 이상 (목표 3,800 ~ 5,000자 / 16 ~ 19%)"
+            )
+        if c13 < 8500 or c13_pct < 35.0:
+            depth_sink.append(
+                f"1+3장 합계 {c13:,}자({c13_pct:.1f}%) — 권장 9,000 ~ 11,500자 / 38 ~ 43% (최소 8,500자 · 35% 이상)"
+            )
 
-    print(f"=== CHECK_BLOG_POST: {path.name} ({'SHORT' if short_mode else 'FULL'}) ===")
+    mode_lbl = "SHORT" if short_mode else f"FULL:{mode.upper()}{':STRICT' if strict_depth else ''}"
+    print(f"=== CHECK_BLOG_POST: {path.name} ({mode_lbl}) ===")
     print(
         f"글자수(공백포함/제외): {total_chars:,}자 / {nospace_chars:,}자 | "
         f"문단수: {len(paras)} (평균 {avg_para}자) | "
         f"표: {table_count}개(최대 {max_cols}열) | "
-        f"이미지: {len(img_refs) - len(missing_imgs)}/{len(img_refs)} (DART {len(dart_imgs)}장)"
+        f"이미지: {len(img_refs) - len(missing_imgs)}/{len(img_refs)} (1차공시/IR {len(dart_imgs)}장)"
+        f"{depth_summary}"
     )
     if warnings:
         for w in warnings:
@@ -210,14 +279,25 @@ def check_file(path: Path, short_mode: bool = False) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check blog-style report quality and leaks.")
+    parser = argparse.ArgumentParser(description="Check blog-style report quality, leaks, and section depth.")
     parser.add_argument("--short", action="store_true", help="Use short-post thresholds (2.8k ~ 4.5k chars)")
+    parser.add_argument(
+        "--mode",
+        choices=["company", "sector"],
+        default="company",
+        help="Report type: company (Ch1+Ch3 depth check) or sector (Ch1+Ch2 industry depth check)",
+    )
+    parser.add_argument(
+        "--strict-depth",
+        action="store_true",
+        help="Fail on business/moat/industry depth thresholds (recommended for new and updated reports)",
+    )
     parser.add_argument("files", nargs="+", help="Markdown file paths")
     args = parser.parse_args()
 
     exit_code = 0
     for f in args.files:
-        if check_file(Path(f), short_mode=args.short) != 0:
+        if check_file(Path(f), short_mode=args.short, mode=args.mode, strict_depth=args.strict_depth) != 0:
             exit_code = 1
     return exit_code
 
