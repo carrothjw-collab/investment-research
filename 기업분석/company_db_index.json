@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-28 17:05:45",
+  "quant_date": "20261228",
+  "count": 1,
+  "companies": [
+    {
+      "code": "005930",
+      "pref_code": "005935",
+      "name": "삼성전자",
+      "display_name": "삼성전자 (005930 · 우 005935)",
+      "folder": "005930_삼성전자",
+      "sector": "메모리",
+      "sub_sector": "1-1_IDM",
+      "doc_type": "심층 정본",
+      "tier_4group": "1군 코어/매수",
+      "moat_grade": "A 유지",
+      "thesis_archetypes": [
+        "③턴어라운드",
+        "④실적괴리",
+        "⑥주주환원"
+      ],
+      "financial_risk": "🟡 주의",
+      "circle_of_competence": "Yes",
+      "version": "v1.0 정본",
+      "latest_date": "2026-12-28",
+      "anchor_date": "2026-12-27",
+      "formula_id": "IDM_DUAL_PB_NORM_PER",
+      "formula": "27E BPS 133.3k × 1.74x (28E 정규화 EPS 33.15k × 7.0x)",
+      "kill_switch": {
+        "op": "<",
+        "threshold": 170000.0,
+        "desc": "종가 17만 원 방어선 하향 이탈 여부"
+      },
+      "analysis_price": 178700,
+      "pref_analysis_price": 153100,
+      "current_price": 178700.0,
+      "price_source": "quant_snapshot_latest",
+      "bear": 115000.0,
+      "base": 232000.0,
+      "bull": 308000.0,
+      "div_yield": 0.045,
+      "probs": {
+        "bull": 0.2,
+        "base": 0.5,
+        "bear": 0.3
+      },
+      "base_rr": 0.84,
+      "ev_pct": 18.69,
+      "tsr_ev_pct": 23.19,
+      "p10": 173500.0,
+      "p125": 167000.0,
+      "p10_gap_pct": 3.0,
+      "bear_pct": -35.65,
+      "base_pct": 29.83,
+      "bull_pct": 72.36,
+      "report_relpath": "005930_삼성전자/(20261228) 삼성전자 심층 기업분석 리포트.md",
+      "factcheck_relpath": "005930_삼성전자/(20261228) 삼성전자 원문 대조 및 팩트체크.md",
+      "notion_page_url": "https://app.notion.com/p/4442158912fb81b49620ef711853ea30",
+      "notion_note_url": "https://app.notion.com/p/3f72158912fb81679ee1ccfe393157e6",
+      "one_line_conclusion": "HBM4 1위 탈환(27E 40%)·27.01말 잔여 환원(55~75조) 기대 vs Modexus·운전자본 급증·우 괴리(-14.3%) 주의 — 코어 보유 유지, 우선주 교체는 ≤149.5k AND 괴리 ≤-18% 또는 공시 확정 후 집행",
+      "anchor_locked": true
+    }
+  ]
+}
