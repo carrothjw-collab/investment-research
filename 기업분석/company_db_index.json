@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28 17:05:45",
+  "updated_at": "2026-12-28 17:16:42",
   "quant_date": "20261228",
   "count": 1,
   "companies": [
@@ -22,7 +22,7 @@
       ],
       "financial_risk": "🟡 주의",
       "circle_of_competence": "Yes",
-      "version": "v1.0 정본",
+      "version": "v1.1",
       "latest_date": "2026-12-28",
       "anchor_date": "2026-12-27",
       "formula_id": "IDM_DUAL_PB_NORM_PER",
@@ -54,10 +54,18 @@
       "bear_pct": -35.65,
       "base_pct": 29.83,
       "bull_pct": 72.36,
-      "report_relpath": "005930_삼성전자/(20261228) 삼성전자 심층 기업분석 리포트.md",
-      "factcheck_relpath": "005930_삼성전자/(20261228) 삼성전자 원문 대조 및 팩트체크.md",
+      "report_relpath": "005930_삼성전자/삼성전자 심층 기업분석 리포트.md",
+      "factcheck_relpath": "005930_삼성전자/삼성전자 원문 대조 및 팩트체크.md",
       "notion_page_url": "https://app.notion.com/p/4442158912fb81b49620ef711853ea30",
       "notion_note_url": "https://app.notion.com/p/3f72158912fb81679ee1ccfe393157e6",
+      "delta_status": {
+        "round": "v1.1",
+        "new": 2,
+        "mod": 0,
+        "warn": 0,
+        "summary": "v1.1 (12/28 · 🟢2 / 🟡0 / 🔴0 · 투자기록 2건)"
+      },
+      "ingested_count": 8,
       "one_line_conclusion": "HBM4 1위 탈환(27E 40%)·27.01말 잔여 환원(55~75조) 기대 vs Modexus·운전자본 급증·우 괴리(-14.3%) 주의 — 코어 보유 유지, 우선주 교체는 ≤149.5k AND 괴리 ≤-18% 또는 공시 확정 후 집행",
       "anchor_locked": true
     }

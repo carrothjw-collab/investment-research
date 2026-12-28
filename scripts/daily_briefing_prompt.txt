@@ -85,6 +85,10 @@
 ---
 
 ### 6. 실행 로그 및 형식 · 출처 규칙 (필수)
+- **개별 기업 심층 DB 자동 흡수 (`3색 Delta` 양방향 제자리 누적)**:
+  - `기업분석/*/meta.json`에 등록된 심층 정본 기업(예: `삼성전자 005930`)에 대해 직전 24시간 내 Notion `투자 기록`(`공부 · 변화 · 판단 · 뉴스 기사`)·`인뎁스`·`섹터 브리핑`에 **새로 추가된 항목** 중 `meta.json`의 `ingested_notion_ids`에 없는 항목을 점검함.
+  - 중요도 필터(실적·가이던스·수주·양산·수율·점유율·CapEx·M&A·규제/지정학·주주환원/배당/자사주·경쟁사 판도·사용자 중요 공부)를 통과한 건만 **`Fact → Why → So What` 1 ~ 3줄 + `<mention url="...">` 원문 링크**로 압축해 로컬 고정 정본 `<기업명> 심층 기업분석 리포트.md`와 Notion `🏢 기업 심층 분석 DB` 동일 페이지 해당 섹션 아래에 **제자리 바탕색 누적**함(신규 `green_bg`/`🟢 [신규 · MM/DD]` · 수정 `yellow_bg`/`🟡 [수정 · MM/DD]` · 주의/종료 `red_bg`/`🔴 [주의 · MM/DD]`/`<s>`).
+  - 반영 및 노이즈 제외 판정 ID를 모두 `ingested_notion_ids`에 누적 기록하고 `delta_status`·Notion `Delta 현황`을 갱신한 뒤 `python3 scripts/build_company_db_index.py && python3 scripts/check_company_delta.py`를 실행함 (`Section 6.4` 내 저널은 절대 덮어쓰지 않음).
 - 브리핑·인뎁스 조사에서 새로 찾은 메모리 관련 기업은 `메모리/메모리_기업_풀.md`의 코드·티커와 대조해 출처와 함께 추가함. 분류 변경은 이력에 남김. 브리핑 생성을 건너뛰어도 풀 갱신 여부를 확인함.
 - **로컬 실행 로그 기록**: 완료 시 `/Users/jeongwoo/Documents/GitHub/investment-research/daily_briefing_log.md` 표 맨 아래에 1줄 추가(로컬 아카이브 섹터, 증권사 리포트 Delta 건수, 헬륨 인뎁스 처리 건수, Notion 1페이지 업로드 결과).
 - **출처 교차 검증 & 업데이트**: 정규(Canonical) URL만 기록, 신규 핵심 출처는 `RESEARCH_SOURCES.md`에 누적.

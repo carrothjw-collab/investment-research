@@ -177,6 +177,8 @@ def _build_record(
         "factcheck_relpath": f"{folder_name}/{factcheck_file}" if factcheck_file else "",
         "notion_page_url": meta.get("notion_page_url", ""),
         "notion_note_url": meta.get("notion_note_url", ""),
+        "delta_status": meta.get("delta_status") or {"round": meta.get("version", "v1.0"), "new": 0, "mod": 0, "warn": 0, "summary": f"{meta.get('version', 'v1.0')} (🟢0 / 🟡0 / 🔴0)"},
+        "ingested_count": len(meta.get("ingested_notion_ids") or []),
         "one_line_conclusion": meta.get("one_line_conclusion", ""),
         "anchor_locked": bool(reg),
     }
@@ -187,12 +189,12 @@ def _render_md(records: list[dict[str, Any]], updated_at: str, quant_date: str) 
         "# 📚 개별 기업 심층 분석 DB 목차 (`00_기업분석_DB_목차`)",
         "",
         f"> **자동 생성**: `scripts/build_company_db_index.py` · 갱신 시각: `{updated_at}` · 시세 기준: `{quant_date or 'meta.json'}` · 수록 기업: **`{len(records)}개사`**",
-        "> **규칙**: `Bear / Base / Bull` 목표가는 `universe_registry.json` Locked Anchor를 그대로 승계(`No-Change Lock`)하며, 주가 변동에 따른 손익비·EV·`P(1.0)` 괴리율만 실시간 재계산함.",
+        "> **규칙**: `Bear / Base / Bull` 목표가는 `universe_registry.json` Locked Anchor를 그대로 승계(`No-Change Lock`)하며, 주가 변동에 따른 손익비·EV·`P(1.0)` 괴리율만 실시간 재계산함. 후속 뉴스·실적·공시 업데이트는 동일 정본 파일에 `3색 Delta`(🟢신규 · 🟡수정 · 🔴주의/종료)로 누적함.",
         "",
         "## 1. 심층 정본 수록 현황",
         "",
-        "| 기업명 | 섹터 · 세부분야 | 4군 | 해자 | 주력 아이디어 | 재무위험 | 현재가 | `P(1.0)` (괴리) | Base R/R | TSR EV | 최신일 · 버전 | 문서 링크 |",
-        "| :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "| 기업명 | 섹터 · 세부분야 | 4군 | 해자 | 주력 아이디어 | 재무위험 | 현재가 | `P(1.0)` (괴리) | Base R/R | TSR EV | 최신일 · 버전 | Delta (흡수) | 문서 링크 |",
+        "| :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ]
     for r in records:
         archetypes = " · ".join(r["thesis_archetypes"]) if r["thesis_archetypes"] else "-"
@@ -203,6 +205,8 @@ def _render_md(records: list[dict[str, Any]], updated_at: str, quant_date: str) 
             p10_str += f" (`{sign}{gap:.1f}%`)"
         rr_str = f"`{r['base_rr']:.2f}x`" if r["base_rr"] is not None else "-"
         ev_str = f"`{r['tsr_ev_pct']:+.1f}%`" if r["tsr_ev_pct"] is not None else "-"
+        ds = r.get("delta_status") or {}
+        delta_cell = f"`🟢{ds.get('new', 0)}/🟡{ds.get('mod', 0)}/🔴{ds.get('warn', 0)}` ({r.get('ingested_count', 0)}건)"
         links = []
         if r["report_relpath"]:
             links.append(f"[리포트]({r['report_relpath'].replace(' ', '%20')})")
@@ -214,7 +218,7 @@ def _render_md(records: list[dict[str, Any]], updated_at: str, quant_date: str) 
         lines.append(
             f"| **{r['display_name']}** | {r['sector']} · `{r['sub_sector']}` | {r['tier_4group']} | {r['moat_grade']} | "
             f"{archetypes} | {r['financial_risk']} | {_fmt_num(r['current_price'])} | {p10_str} | {rr_str} | {ev_str} | "
-            f"`{r['latest_date']}` ({r['version']}) | {link_cell} |"
+            f"`{r['latest_date']}` ({r['version']}) | {delta_cell} | {link_cell} |"
         )
 
     lines.extend([

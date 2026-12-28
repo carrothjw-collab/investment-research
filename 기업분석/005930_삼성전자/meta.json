@@ -11,7 +11,7 @@
   "thesis_archetypes": ["③턴어라운드", "④실적괴리", "⑥주주환원"],
   "financial_risk": "🟡 주의",
   "circle_of_competence": "Yes",
-  "version": "v1.0 정본",
+  "version": "v1.1",
   "latest_date": "2026-12-28",
   "anchor_date": "2026-12-27",
   "analysis_price": 178700,
@@ -20,9 +20,26 @@
   "base": 232000,
   "bull": 308000,
   "div_yield": 0.045,
-  "report_file": "(20261228) 삼성전자 심층 기업분석 리포트.md",
-  "factcheck_file": "(20261228) 삼성전자 원문 대조 및 팩트체크.md",
+  "report_file": "삼성전자 심층 기업분석 리포트.md",
+  "factcheck_file": "삼성전자 원문 대조 및 팩트체크.md",
   "notion_page_url": "https://app.notion.com/p/4442158912fb81b49620ef711853ea30",
   "notion_note_url": "https://app.notion.com/p/3f72158912fb81679ee1ccfe393157e6",
+  "delta_status": {
+    "round": "v1.1",
+    "new": 2,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.1 (12/28 · 🟢2 / 🟡0 / 🔴0 · 투자기록 2건)"
+  },
+  "ingested_notion_ids": [
+    "43821589-12fb-81da-80c6-dd6b44ca3bf7",
+    "43621589-12fb-81a1-9061-dd325c77e0af",
+    "42e21589-12fb-8112-8405-e29f19b64c22",
+    "41421589-12fb-81cd-ac50-d3444a644dae",
+    "41321589-12fb-81f6-bf48-f06928bbb339",
+    "41321589-12fb-8157-875f-df1a1c8918fe",
+    "41021589-12fb-817e-abf0-cf87c4ca8e6a",
+    "41021589-12fb-814a-9250-cbe4ef479abf"
+  ],
   "one_line_conclusion": "HBM4 1위 탈환(27E 40%)·27.01말 잔여 환원(55~75조) 기대 vs Modexus·운전자본 급증·우 괴리(-14.3%) 주의 — 코어 보유 유지, 우선주 교체는 ≤149.5k AND 괴리 ≤-18% 또는 공시 확정 후 집행"
 }
