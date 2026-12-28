@@ -90,6 +90,20 @@ def format_inline(text: str, base_dir: Optional[Path] = None) -> str:
 
     text = re.sub(r"\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)", _save_link, text)
 
+    # 인라인 HTML 색상 강조(<mark>, <span style=...>) 보존 (3색 Delta 가독성)
+    span_tokens: List[str] = []
+
+    def _save_span(match: re.Match) -> str:
+        span_tokens.append(match.group(0))
+        return f"\x00SPAN{len(span_tokens) - 1}\x00"
+
+    text = re.sub(
+        r'<span\s+style="[^"]*"[^>]*>.*?</span>|<mark(?:\s+[^>]*)?>.*?</mark>',
+        _save_span,
+        text,
+        flags=re.IGNORECASE,
+    )
+
     # HTML 이스케이프
     text = html.escape(text)
 
@@ -99,6 +113,8 @@ def format_inline(text: str, base_dir: Optional[Path] = None) -> str:
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
 
     # 토큰 복원
+    for i, tok in enumerate(span_tokens):
+        text = text.replace(f"\x00SPAN{i}\x00", tok)
     for i, tok in enumerate(img_tokens):
         text = text.replace(f"\x00IMG{i}\x00", tok)
     for i, tok in enumerate(link_tokens):
@@ -119,6 +135,9 @@ def _resolve_img_src(raw_src: str, base_dir: Optional[Path] = None) -> str:
     if src.startswith("file://"):
         from urllib.parse import unquote
         src = unquote(src[len("file://"):])
+    # 구 폴더명(record to text) 자동 폴백
+    if "/record to text/" in src:
+        src = src.replace("/record to text/", "/investment-research/")
     p = Path(src)
     if not p.is_absolute():
         candidates: List[Path] = []
@@ -322,10 +341,13 @@ def build_print_html(
     files: List[Tuple[str, Path]],
     doc_title: Optional[str] = None,
     footer_title: Optional[str] = None,
+    landscape: bool = False,
 ) -> str:
     formatted_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}"
     page_title = doc_title or f"{formatted_date} 데일리 · 섹터 브리핑"
     footer_label = (footer_title or f"{formatted_date} 데일리 · 5+1 섹터 브리핑").replace('"', "'")
+    page_orientation = "landscape" if landscape else "portrait"
+    chart_max_h = "112mm" if landscape else "155mm"
     sections_html: List[str] = []
 
     for idx, (label, path) in enumerate(files):
@@ -351,7 +373,7 @@ def build_print_html(
 <title>{html.escape(page_title)}</title>
 <style>
   @page {{
-    size: A4 portrait;
+    size: A4 {page_orientation};
     margin: 13mm 12mm 15mm 12mm;
     @bottom-left {{
       content: "{footer_label}";
@@ -607,7 +629,7 @@ def build_print_html(
     display: block;
     margin: 0 auto;
     max-width: 100%;
-    max-height: 155mm;
+    max-height: {chart_max_h};
     width: auto;
     height: auto;
     object-fit: contain;
@@ -676,6 +698,8 @@ def main() -> int:
     parser.add_argument("--files", nargs="+", help="직접 인쇄할 Markdown 파일 경로 목록 (파일별 개별 PDF/인쇄 잡 생성)")
     parser.add_argument("--printer", default=DEFAULT_PRINTER, help="CUPS 프린터 이름")
     parser.add_argument("--no-duplex", action="store_true", help="단면 인쇄 강제")
+    parser.add_argument("--landscape", action="store_true", help="A4 가로(landscape) 인쇄 — 초광폭 표·밸류체인 지도에 권장")
+    parser.add_argument("--out", help="단일 PDF 출력 경로 직접 지정 (생략 시 print_archive/ 저장)")
     parser.add_argument("--dry-run", action="store_true", help="PDF만 생성하고 프린터 전송은 생략")
     args = parser.parse_args()
 
@@ -695,13 +719,20 @@ def main() -> int:
             stem = p.stem
             safe_stem = re.sub(r"[\\/:*?\"<>|]+", "_", stem)
             html_path = ARCHIVE_DIR / f"{safe_stem}_인쇄본.html"
-            pdf_path = ARCHIVE_DIR / f"{safe_stem}_인쇄본.pdf"
+            if args.out and len(args.files) == 1:
+                pdf_path = Path(args.out).expanduser()
+                if not pdf_path.is_absolute():
+                    pdf_path = WORKDIR / pdf_path
+                pdf_path.parent.mkdir(parents=True, exist_ok=True)
+            else:
+                pdf_path = ARCHIVE_DIR / f"{safe_stem}_인쇄본.pdf"
 
             html_content = build_print_html(
                 file_date,
                 [(f"📄 {stem}", p)],
                 doc_title=stem,
                 footer_title=stem,
+                landscape=args.landscape,
             )
             html_path.write_text(html_content, encoding="utf-8")
             render_pdf(html_path, pdf_path)
