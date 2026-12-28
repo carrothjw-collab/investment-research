@@ -1,0 +1,38 @@
+{
+  "code": "101160",
+  "pref_code": null,
+  "name": "월덱스",
+  "display_name": "월덱스 (101160)",
+  "sector": "메모리",
+  "sub_sector": "1-4_소모품파츠",
+  "doc_type": "심층 정본",
+  "tier_4group": "1군 신규1순위",
+  "moat_grade": "B+ 유지",
+  "thesis_archetypes": ["④실적괴리", "⑤자산안전마진", "⑥주주환원"],
+  "financial_risk": "🟡 주의",
+  "circle_of_competence": "Yes",
+  "version": "v1.0 정본",
+  "latest_date": "2026-12-28",
+  "anchor_date": "2026-12-27",
+  "analysis_price": 24000,
+  "pref_analysis_price": null,
+  "bear": 17000,
+  "base": 31800,
+  "bull": 44000,
+  "div_yield": 0.004,
+  "report_file": "월덱스 심층 기업분석 리포트.md",
+  "factcheck_file": "월덱스 원문 대조 및 팩트체크.md",
+  "notion_page_url": "https://app.notion.com/p/4442158912fb819dbd29e91851513c36",
+  "notion_note_url": "https://app.notion.com/p/4432158912fb81228d91e86e704ddf04",
+  "delta_status": {
+    "round": "v1.0",
+    "new": 0,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.0 기준선 (🟢0 / 🟡0 / 🔴0)"
+  },
+  "ingested_notion_ids": [
+    "44321589-12fb-8122-8d91-e86e704ddf04"
+  ],
+  "one_line_conclusion": "순현금 시총 42.8%(+1,621억)·3Q 환산손(-183.5억) 착시 해소·VIP+AVI 23.1% vs 3Q OPM 18.9% 4년 저점 이탈·D사 이탈·WCQ 소송 5건·중국 34.1%·거래대금 7.2억 — 현금할인 시 안전마진 제한적, ≤22.9k 탐색 / ≤21.5k 완성(위성 2 ~ 3% 상한)"
+}

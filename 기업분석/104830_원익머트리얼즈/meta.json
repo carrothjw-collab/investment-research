@@ -1,0 +1,38 @@
+{
+  "code": "104830",
+  "pref_code": "",
+  "name": "원익머트리얼즈",
+  "display_name": "원익머트리얼즈 (104830)",
+  "sector": "메모리",
+  "sub_sector": "1-3_전공정소재",
+  "doc_type": "심층 정본",
+  "tier_4group": "1군 하단 대기",
+  "moat_grade": "B+ 유지",
+  "thesis_archetypes": ["④실적괴리", "⑤자산안전마진", "③턴어라운드"],
+  "financial_risk": "🟡 주의",
+  "circle_of_competence": "Yes",
+  "version": "v1.0 정본",
+  "latest_date": "2026-12-28",
+  "anchor_date": "2026-12-27",
+  "analysis_price": 30700,
+  "pref_analysis_price": null,
+  "bear": 20500,
+  "base": 42000,
+  "bull": 56000,
+  "div_yield": 0.0159,
+  "report_file": "원익머트리얼즈 심층 기업분석 리포트.md",
+  "factcheck_file": "원익머트리얼즈 원문 대조 및 팩트체크.md",
+  "notion_page_url": "https://app.notion.com/p/4442158912fb81e2a2f1d90d83bcd4a4",
+  "notion_note_url": "https://app.notion.com/p/4432158912fb8131982eecc5f29279d1",
+  "delta_status": {
+    "round": "v1.0",
+    "new": 0,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.0 기준선 (🟢0 / 🟡0 / 🔴0)"
+  },
+  "ingested_notion_ids": [
+    "44321589-12fb-8131-982e-ecc5f29279d1"
+  ],
+  "one_line_conclusion": "3Q26 순현금(+33.4억)·26.10.26 3개년 배당정책(별도 NI 16→17→18%)·PBR 0.69x vs 4년 Core FCF 73.3% 부동산 유출·위남원익 잠식(-150억)·원익홀딩스 주담대(원금 270억, 27.02.14)·저유동성(14.7억/일) — 현가 스트레스 R/R 0.82배 대기, 26.4 ~ 29.1k 분할 또는 이벤트 해소 후 위성 2 ~ 4% 진입"
+}
