@@ -92,6 +92,7 @@ def sync_research_os(opts: list[str]) -> None:
             data = path.read_bytes()
             ti = tarfile.TarInfo(rel)
             ti.size = len(data)
+            ti.mtime = int(path.stat().st_mtime)
             tf.addfile(ti, io.BytesIO(data))
     subprocess.run(
         ["ssh", *opts, "docker exec -i investbot-research-api-1 sh -c 'mkdir -p /state/research_os/bibles && tar -xzf - -C /state/research_os'"],
