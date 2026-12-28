@@ -39,6 +39,8 @@ if ! check_network; then
 fi
 
 {
+  echo "[STEP 0-A0] Syncing Google Sheet portfolio SSOT -> universe_registry.json..."
+  python3 "${WORKDIR}/scripts/sync_google_sheet.py" && python3 "${WORKDIR}/scripts/build_universe_registry.py" || echo "[WARN] google sheet sync failed (continuing weekly review)"
   echo "[STEP 0] Running weekly quant snapshot collector..."
   python3 "${WORKDIR}/scripts/fetch_quant_snapshot.py" || echo "[WARN] quant snapshot failed (continuing weekly review)"
   echo "[STEP 0-B] Refreshing latest prices in 5 sector + portfolio Excel workbooks..."

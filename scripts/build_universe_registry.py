@@ -442,6 +442,118 @@ def build_extra_watch_only() -> List[Dict[str, Any]]:
     ]
 
 
+def _sync_from_google_sheet(
+    anchored_items: List[Dict[str, Any]],
+    extra_items: List[Dict[str, Any]],
+) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
+    sheet_path = WORKDIR / "scripts" / "logs" / "google_sheet_portfolio_latest.json"
+    if not sheet_path.is_file():
+        return anchored_items, extra_items, {"synced": False}
+
+    import re
+    from unicodedata import normalize
+
+    def norm(s: str) -> str:
+        s = re.sub(r"\s+", "", normalize("NFKC", str(s or "")).casefold())
+        aliases = {
+            "현대자동차": "현대차",
+            "ls일렉트릭": "lselectric",
+            "solai반도체top2플러스": "solai반도체top2+",
+            "hanaro반도체핵심공정주도주": "hanaro반도체핵심공정",
+        }
+        return aliases.get(s, s)
+
+    sheet = json.loads(sheet_path.read_text(encoding="utf-8"))
+    weights: Dict[str, float] = sheet.get("portfolio_weights") or {}
+    active_held_keys = {norm(n) for n in (sheet.get("active_held_companies") or [])}
+    watch_names: List[str] = list(sheet.get("watch_companies") or [])
+    watch_codes: Dict[str, str] = sheet.get("company_codes") or {}
+    watch_markets: Dict[str, str] = sheet.get("company_markets") or {}
+    watch_tickers: Dict[str, str] = sheet.get("company_tickers") or {}
+    watch_name_keys = {norm(n) for n in watch_names}
+    watch_code_set = {str(c).upper() for c in watch_codes.values() if c}
+
+    weight_by_key = {norm(k): float(v) for k, v in weights.items() if v is not None}
+
+    def match_held(item: Dict[str, Any]) -> bool:
+        return norm(item.get("name", "")) in active_held_keys
+
+    def match_watch(item: Dict[str, Any]) -> bool:
+        code = str(item.get("code", "")).upper()
+        return (code and code in watch_code_set) or (norm(item.get("name", "")) in watch_name_keys)
+
+    seen_codes = set()
+    seen_names = set()
+    for item in anchored_items:
+        code = str(item.get("code", "")).upper()
+        nkey = norm(item.get("name", ""))
+        if code:
+            seen_codes.add(code)
+        seen_names.add(nkey)
+        is_held = match_held(item)
+        item["held"] = is_held
+        item["sheet_watch"] = match_watch(item)
+        if item["sheet_watch"]:
+            item["watch"] = True
+        if nkey in weight_by_key:
+            item["portfolio_weight_pct"] = weight_by_key[nkey]
+        else:
+            item["portfolio_weight_pct"] = 0.0
+        # Preserve SOL AI반도체TOP2+ sold status
+        if code == "0167A0" and not is_held:
+            item["tier"] = "기매도 (12/28 전액매도)"
+
+    for item in extra_items:
+        code = str(item.get("code", "")).upper()
+        nkey = norm(item.get("name", ""))
+        if code:
+            seen_codes.add(code)
+        seen_names.add(nkey)
+        item["held"] = match_held(item)
+        item["sheet_watch"] = match_watch(item)
+        if item["sheet_watch"]:
+            item["watch"] = True
+
+    added_from_sheet = 0
+    for name in watch_names:
+        nkey = norm(name)
+        code = str(watch_codes.get(name, "")).upper()
+        tkr = str(watch_tickers.get(name, "")).upper()
+        mkt = str(watch_markets.get(name, "")).upper()
+        if (code and code in seen_codes) or nkey in seen_names:
+            continue
+        yf_symbol = tkr if tkr else (f"{code}.KS" if mkt == "KS" else (f"{code}.KQ" if mkt == "KQ" else code))
+        currency = "KRW" if mkt in ("KS", "KQ") or yf_symbol.endswith((".KS", ".KQ")) else "USD"
+        extra_items.append({
+            "sector": "구글시트관심",
+            "sub_sector": mkt or "WATCH",
+            "code": code or tkr or name,
+            "yf": yf_symbol or name,
+            "name": name,
+            "currency": currency,
+            "tier": "구글시트 관심",
+            "held": nkey in active_held_keys,
+            "watch": True,
+            "sheet_watch": True,
+            "source": "google_sheet",
+        })
+        if code:
+            seen_codes.add(code)
+        seen_names.add(nkey)
+        added_from_sheet += 1
+
+    meta = {
+        "synced": True,
+        "origin": sheet.get("origin"),
+        "synced_at": sheet.get("synced_at"),
+        "source_url": (sheet.get("source") or {}).get("url"),
+        "cash_weight_pct": float(sheet.get("cash_weight", 0.0) or 0.0),
+        "active_held_count": sum(1 for x in anchored_items if x.get("held")),
+        "added_extra_watch": added_from_sheet,
+    }
+    return anchored_items, extra_items, meta
+
+
 def main() -> None:
     items = (
         build_memory_items()
@@ -450,9 +562,12 @@ def main() -> None:
         + build_pcb_items()
         + build_security_items()
     )
+    extra_items = build_extra_watch_only()
+    items, extra_items, sheet_meta = _sync_from_google_sheet(items, extra_items)
     registry = {
-        "schema_version": "2.0",
+        "schema_version": "2.1",
         "updated_at": date.today().isoformat(),
+        "google_sheet_sync": sheet_meta,
         "governance": {
             "no_change_lock": True,
             "bridge_required_pct": 5.0,
@@ -467,13 +582,13 @@ def main() -> None:
         "unified_probs": UNIFIED_PROBS,
         "sectors": SECTOR_META,
         "anchored_items": items,
-        "extra_watch_items": build_extra_watch_only(),
+        "extra_watch_items": extra_items,
     }
     OUT_PATH.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
     by_sec: Dict[str, int] = {}
     for x in items:
         by_sec[x["sector"]] = by_sec.get(x["sector"], 0) + 1
-    print(f"[REGISTRY] Wrote {OUT_PATH} | total_anchored={len(items)} | by_sector={by_sec} | extra={len(registry['extra_watch_items'])}")
+    print(f"[REGISTRY] Wrote {OUT_PATH} | total_anchored={len(items)} | by_sector={by_sec} | extra={len(registry['extra_watch_items'])} | sheet_sync={sheet_meta.get('synced')} (held={sheet_meta.get('active_held_count')}, added={sheet_meta.get('added_extra_watch')})")
 
 
 if __name__ == "__main__":

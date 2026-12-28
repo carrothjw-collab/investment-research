@@ -1,6 +1,15 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "updated_at": "2026-12-28",
+  "google_sheet_sync": {
+    "synced": true,
+    "origin": "google_sheet_live",
+    "synced_at": "2026-12-28T18:22:12+09:00",
+    "source_url": "https://docs.google.com/spreadsheets/d/1VlP1csdPFgn3ix2vhyOXJbLDfD_oF0Hkb9idKvi-aSM#gid=1441280799",
+    "cash_weight_pct": 14.0,
+    "active_held_count": 6,
+    "added_extra_watch": 31
+  },
   "governance": {
     "no_change_lock": true,
     "bridge_required_pct": 5.0,
@@ -217,7 +226,9 @@
           "new_base": 1052000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -230,7 +241,7 @@
       "unit": "krw",
       "tier": "★보유 · 1군 보유코어",
       "held": true,
-      "watch": false,
+      "watch": true,
       "anchor_date": "2026-12-27",
       "anchor_price": 1175000.0,
       "bear": 680000.0,
@@ -263,7 +274,9 @@
           "new_base": 1620000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 29.0
     },
     {
       "sector": "메모리",
@@ -305,7 +318,9 @@
           "new_base": 48500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -347,7 +362,9 @@
           "new_base": 209000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -389,7 +406,9 @@
           "new_base": 50000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -431,7 +450,9 @@
           "new_base": 57500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -473,7 +494,9 @@
           "new_base": 42000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -515,7 +538,9 @@
           "new_base": 31800.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -528,7 +553,7 @@
       "unit": "krw",
       "tier": "★보유 · 1군 보유코어",
       "held": true,
-      "watch": false,
+      "watch": true,
       "anchor_date": "2026-12-27",
       "anchor_price": 183900.0,
       "bear": 115000.0,
@@ -561,7 +586,9 @@
           "new_base": 232000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 40.0
     },
     {
       "sector": "메모리",
@@ -603,7 +630,9 @@
           "new_base": 45500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -645,7 +674,9 @@
           "new_base": 109500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -687,7 +718,9 @@
           "new_base": 87000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -698,9 +731,9 @@
       "name": "SOL AI반도체TOP2+",
       "currency": "KRW",
       "unit": "krw",
-      "tier": "★보유 · 축소필수 ETF",
-      "held": true,
-      "watch": false,
+      "tier": "기매도 (12/28 전액매도)",
+      "held": false,
+      "watch": true,
       "anchor_date": "2026-12-27",
       "anchor_price": 12240.0,
       "bear": 7100.0,
@@ -729,7 +762,9 @@
           "new_base": 15600.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -771,7 +806,9 @@
           "new_base": 41500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -813,7 +850,9 @@
           "new_base": 285000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -855,7 +894,9 @@
           "new_base": 76700.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -897,7 +938,9 @@
           "new_base": 222000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -910,7 +953,7 @@
       "unit": "krw",
       "tier": "2군 명품대기",
       "held": false,
-      "watch": false,
+      "watch": true,
       "anchor_date": "2026-12-27",
       "anchor_price": 52500.0,
       "bear": 33000.0,
@@ -939,7 +982,9 @@
           "new_base": 63500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -981,7 +1026,9 @@
           "new_base": 134000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -994,7 +1041,7 @@
       "unit": "krw",
       "tier": "★보유 · 3군 조건유지",
       "held": true,
-      "watch": false,
+      "watch": true,
       "anchor_date": "2026-12-27",
       "anchor_price": 9035.0,
       "bear": 5250.0,
@@ -1023,7 +1070,9 @@
           "new_base": 11100.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 8.0
     },
     {
       "sector": "메모리",
@@ -1065,7 +1114,9 @@
           "new_base": 49000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1107,7 +1158,9 @@
           "new_base": 83500.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1149,7 +1202,9 @@
           "new_base": 900.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1191,7 +1246,9 @@
           "new_base": 179300.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1233,7 +1290,9 @@
           "new_base": 45000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1275,7 +1334,9 @@
           "new_base": 29700.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1317,7 +1378,9 @@
           "new_base": 162000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1359,7 +1422,9 @@
           "new_base": 162000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "메모리",
@@ -1401,7 +1466,9 @@
           "new_base": 56000.0,
           "driver": "Method/Audit Fix (20/50/30 + WiseReport 3Q26 IFRS)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1435,7 +1502,9 @@
       "sector_kpi": "27E PER 19.1x · Base R/R 0.86배(섹터 1위)",
       "sector_trap": "10월 인수 발행주식수 증가 EPS 희석 점검",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1469,7 +1538,9 @@
       "sector_kpi": "27E PER 15.4x · 미국 신재생/ESS 변압기",
       "sector_trap": "당해 수주→납품 속도 의존 · 신재생 민감도",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1503,7 +1574,9 @@
       "sector_kpi": "27E PER 20.7x · DC 배전 시스템 핵심",
       "sector_trap": "장비 인도·데이터센터 접속 지연 민감",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1537,7 +1610,9 @@
       "sector_kpi": "9M OPM 24.7% 1위 · 미국향 잔고",
       "sector_trap": "수주목표 잔여 $9.68억 · 28~29년 증설",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1571,7 +1646,9 @@
       "sector_kpi": "중공업 잔고 18.9조 (미국 60%)",
       "sector_trap": "건설 PF 자금부담 · 1M +36% 추격 금지",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1605,7 +1682,9 @@
       "sector_kpi": "가스터빈 예약→확정계약 전환",
       "sector_trap": "27E PER 30.7x 고멀티플 · P(1.0) -23.8%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1639,7 +1718,9 @@
       "sector_kpi": "국내/DC 배전반·차단기",
       "sector_trap": "27E PER 28.4x · Base R/R -0.03배",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "전력기기",
@@ -1673,7 +1754,9 @@
       "sector_kpi": "버지니아 대형기기 공장 착공",
       "sector_trap": "27E PER 23.4x · Base R/R -0.13배",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "지주사",
@@ -1719,7 +1802,9 @@
           "new_base": 180000,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 3.0
     },
     {
       "sector": "지주사",
@@ -1765,7 +1850,9 @@
           "new_base": 440000,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 3.0
     },
     {
       "sector": "지주사",
@@ -1807,7 +1894,9 @@
           "new_base": 4400,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "지주사",
@@ -1853,7 +1942,9 @@
           "new_base": 30300,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 3.0
     },
     {
       "sector": "지주사",
@@ -1895,7 +1986,9 @@
           "new_base": 1011000,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "지주사",
@@ -1937,7 +2030,9 @@
           "new_base": 740000,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "지주사",
@@ -1979,7 +2074,9 @@
           "new_base": 24900,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "지주사",
@@ -2021,7 +2118,9 @@
           "new_base": 115000,
           "driver": "Method/Audit Fix (목표가 고정 · 확률만 통일)"
         }
-      ]
+      ],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2055,7 +2154,9 @@
       "sector_kpi": "순현금 54.3%(426.8억) · PBR 0.62x · 27E PER 5.5x",
       "sector_trap": "일거래 3.2억 초저유동성 · 배당성향 4.2% · FVTPL 점검",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2089,7 +2190,9 @@
       "sector_kpi": "27E PER 6.8x · 3Q OP 338억 · 일거래 152억",
       "sector_trap": "계양전기 680억 특관인 거래 전과(추가 시 즉각 손절)",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2123,7 +2226,9 @@
       "sector_kpi": "전장 87.5% · 순현금 205억 · 27E PER 5.4x",
       "sector_trap": "제5회 CB 100억(+21% 희석)",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2157,7 +2262,9 @@
       "sector_kpi": "27E PER 7.1x · 3Q OP 305억",
       "sector_trap": "12/24 +21% 급등 단기 변동성",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2191,7 +2298,9 @@
       "sector_kpi": "AI 초고다층 MLB 마진 1위 · 27E PER 12.7x",
       "sector_trap": "9M OCF -46억 · 7공장 5,000억 · 제이오 소송 159.5억",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2225,7 +2334,9 @@
       "sector_kpi": "순현금 1,799억 · 9M OCF +3,218억 · 27E PER 11.1x",
       "sector_trap": "12/18 포함 누적 1.83조 증설 감가 부담",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2259,7 +2370,9 @@
       "sector_kpi": "휴머노이드 BMS 단독 벤더 · 27E PER 9.6x",
       "sector_trap": "12M +385% · OCF 전환율 12.1%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2293,7 +2406,9 @@
       "sector_kpi": "SOCAMM2 영업레버리지 · 3Q OP 1,018억",
       "sector_trap": "4년 OCF 적자 · 실질부채 232.6% · 영구CB/BW 3,000억",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2327,7 +2442,9 @@
       "sector_kpi": "9M OPM 19.9% 테스트PCB",
       "sector_trap": "파생부채 247억(자본 34.4%) · 27E PER 13.4x",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2361,7 +2478,9 @@
       "sector_kpi": "SOCAMM2 핵심 · 순현금 20억",
       "sector_trap": "1,330억 유증 후 희석 · Base R/R -0.11x",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2395,7 +2514,9 @@
       "sector_kpi": "MLCC·FC-BGA · 순현금 6,874억",
       "sector_trap": "27E PER 19.0x 할증 · 6.78조 증설 28E BEP 60.9%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2429,7 +2550,9 @@
       "sector_kpi": "52W -79% 낙폭",
       "sector_trap": "3Q OPM 1.49% · 신규 2.27조 FC-BGA · 순차입 8,251억",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "PCB",
@@ -2463,7 +2586,9 @@
       "sector_kpi": "메모리 기판 노출",
       "sector_trap": "우선주 375만주 분모 착시 · 자회사 적자 · R/R -0.50x",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2497,7 +2622,9 @@
       "sector_kpi": "국내 PKI/SSL 1위 · Type A 이벤트형",
       "sector_trap": "자사주 122.5만 주 추가 소각 여부",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2531,7 +2658,9 @@
       "sector_kpi": "고마진 AI/클라우드/OT 보안 SI · Type A",
       "sector_trap": "LGES VDI 민관조사 결과 · 맥쿼리 오버행",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2565,7 +2694,9 @@
       "sector_kpi": "미국 가치 1위 · 보유계좌 r=-0.183(유일 역상관)",
       "sector_trap": "Q3 제품매출 -19% 역성장 · Q4 바닥 확인",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2599,7 +2730,9 @@
       "sector_kpi": "무차입 초고마진 컴파운더 · Type B",
       "sector_trap": "빅테크(MSFT/Google+Wiz) 취약점 스캔 압박",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2612,7 +2745,7 @@
       "unit": "krw",
       "tier": "2군 (Type B)",
       "held": false,
-      "watch": false,
+      "watch": true,
       "anchor_date": "2026-12-25",
       "anchor_price": 305500,
       "bear": 165000,
@@ -2633,7 +2766,9 @@
       "sector_kpi": "프런티어 AI 3사 제휴 · 순현금 6.2조",
       "sector_trap": "시큐아이 OP 2% 미만 · 27F PER 21~22x",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": true,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2667,7 +2802,9 @@
       "sector_kpi": "Prior Bear 54% 함정",
       "sector_trap": "실질 FCF -$275M 적자 · 감사위원장 사임",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2701,7 +2838,9 @@
       "sector_kpi": "무차입 · 배당 2.95% vs Prior Bear 52%",
       "sector_trap": "3년 역성장 + 1M +130% 폭등",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2735,7 +2874,9 @@
       "sector_kpi": "OT/ICS 전력망 보안 노출",
       "sector_trap": "Prior Bear 54% · 빅테크 취약점 침식",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2769,7 +2910,9 @@
       "sector_kpi": "ASIC 방화벽·초고마진 · FortiOS PQC 지원",
       "sector_trap": "현가 P(1.0) 괴리 과다 · 조정 대기",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2803,7 +2946,9 @@
       "sector_kpi": "엣지·제로트러스트·Workers AI",
       "sector_trap": "실질 FCF -$206M 적자 · 극단 고밸류",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2837,7 +2982,9 @@
       "sector_kpi": "제로트러스트 DSPM 1위",
       "sector_trap": "실질 FCF -$60M 적자 · 조정 필수",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2871,7 +3018,9 @@
       "sector_kpi": "엔드포인트·XDR·SIEM 1위",
       "sector_trap": "Zscaler $43.9B 합병 변수 · Bull 99% 선반영",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2905,7 +3054,9 @@
       "sector_kpi": "AI 에이전트 신원(Auth0)",
       "sector_trap": "좌석 기반 모델 MSFT/빅테크 압박",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2939,7 +3090,9 @@
       "sector_kpi": "5계층 초대형 플랫폼 1위 · 신고가",
       "sector_trap": "대형 M&A 통합 리스크 · Bull 94% 선반영",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -2973,7 +3126,9 @@
       "sector_kpi": "PQC 양자보안칩 테마 · Prior Bear 65%",
       "sector_trap": "위드네트웍스 비지배 누수·부채 228억·P(1.0)도 켈리 0%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -3007,7 +3162,9 @@
       "sector_kpi": "국내 NAC/공공 EDR 58% 1위",
       "sector_trap": "1M 폭등 과열 · Min Bull 92%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     },
     {
       "sector": "보안",
@@ -3041,7 +3198,9 @@
       "sector_kpi": "시총 1위 V3/EDR/N2SF",
       "sector_trap": "현가가 Bull(30만) 초과! Min Bull 155%",
       "kill_switch": null,
-      "valuation_history": []
+      "valuation_history": [],
+      "sheet_watch": false,
+      "portfolio_weight_pct": 0.0
     }
   ],
   "extra_watch_items": [
@@ -3054,7 +3213,8 @@
       "currency": "KRW",
       "tier": "사전제외·관찰",
       "held": false,
-      "watch": true
+      "watch": true,
+      "sheet_watch": true
     },
     {
       "sector": "메모리",
@@ -3065,7 +3225,8 @@
       "currency": "KRW",
       "tier": "사전제외·관찰",
       "held": false,
-      "watch": true
+      "watch": true,
+      "sheet_watch": false
     },
     {
       "sector": "기타관찰",
@@ -3076,7 +3237,8 @@
       "currency": "KRW",
       "tier": "관찰 (기매도)",
       "held": false,
-      "watch": true
+      "watch": true,
+      "sheet_watch": false
     },
     {
       "sector": "신규주도섹터",
@@ -3087,7 +3249,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "신규주도섹터",
@@ -3098,7 +3261,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "신규주도섹터",
@@ -3109,7 +3273,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "메모리",
@@ -3120,7 +3285,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "메모리",
@@ -3131,7 +3297,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "PCB",
@@ -3142,7 +3309,8 @@
       "currency": "USD",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
     },
     {
       "sector": "PCB",
@@ -3153,7 +3321,411 @@
       "currency": "JPY",
       "tier": "벤치마크",
       "held": false,
-      "watch": false
+      "watch": false,
+      "sheet_watch": false
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "124500",
+      "yf": "124500.KQ",
+      "name": "아이티센글로벌",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "213420",
+      "yf": "213420.KQ",
+      "name": "덕산네오룩스",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "005380",
+      "yf": "005380.KS",
+      "name": "현대자동차",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "265560",
+      "yf": "265560.KS",
+      "name": "영화테크",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "020150",
+      "yf": "020150.KS",
+      "name": "롯데에너지머티리얼즈",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "WATCH",
+      "code": "471760",
+      "yf": "471760.KS",
+      "name": "TIGER AI반도체핵심공정",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "WATCH",
+      "code": "157500",
+      "yf": "157500.KS",
+      "name": "TIGER 증권",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "WATCH",
+      "code": "AMD",
+      "yf": "AMD",
+      "name": "AMD",
+      "currency": "USD",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "WATCH",
+      "code": "AAPL",
+      "yf": "AAPL",
+      "name": "애플",
+      "currency": "USD",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "WATCH",
+      "code": "SOXX",
+      "yf": "SOXX",
+      "name": "SOXX",
+      "currency": "USD",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "278470",
+      "yf": "278470.KS",
+      "name": "에이피알",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "419530",
+      "yf": "419530.KQ",
+      "name": "SAMG엔터",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "017960",
+      "yf": "017960.KS",
+      "name": "한국카본",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "001720",
+      "yf": "001720.KS",
+      "name": "신영증권",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "045340",
+      "yf": "045340.KQ",
+      "name": "토탈소프트",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "389650",
+      "yf": "389650.KQ",
+      "name": "넥스트바이오메디컬",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "303360",
+      "yf": "303360.KQ",
+      "name": "프로티아",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "439260",
+      "yf": "439260.KS",
+      "name": "대한조선",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "257720",
+      "yf": "257720.KQ",
+      "name": "실리콘투",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "035420",
+      "yf": "035420.KS",
+      "name": "NAVER",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "329180",
+      "yf": "329180.KS",
+      "name": "HD현대중공업",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "239610",
+      "yf": "239610.KQ",
+      "name": "에이치엘사이언스",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "194700",
+      "yf": "194700.KQ",
+      "name": "노바렉스",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "006800",
+      "yf": "006800.KS",
+      "name": "미래에셋증권",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "003490",
+      "yf": "003490.KS",
+      "name": "대한항공",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "394800",
+      "yf": "394800.KQ",
+      "name": "쓰리빌리언",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "328130",
+      "yf": "328130.KQ",
+      "name": "루닛",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "307950",
+      "yf": "307950.KS",
+      "name": "현대오토에버",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KQ",
+      "code": "347850",
+      "yf": "347850.KQ",
+      "name": "디앤디파마텍",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "192650",
+      "yf": "192650.KS",
+      "name": "드림텍",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
+    },
+    {
+      "sector": "구글시트관심",
+      "sub_sector": "KS",
+      "code": "483650",
+      "yf": "483650.KS",
+      "name": "달바글로벌",
+      "currency": "KRW",
+      "tier": "구글시트 관심",
+      "held": false,
+      "watch": true,
+      "sheet_watch": true,
+      "source": "google_sheet"
     }
   ]
 }
