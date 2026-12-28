@@ -8,11 +8,11 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
-        <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/run_daily_briefing.sh</string>
+        <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/run_daily_briefing.sh</string>
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research</string>
 
     <key>StartCalendarInterval</key>
     <dict>
@@ -23,10 +23,10 @@
     </dict>
 
     <key>StandardOutPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/launchd_stdout.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/launchd_stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/launchd_stderr.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/launchd_stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>

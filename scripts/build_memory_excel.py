@@ -23,7 +23,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 SCRATCH_DIR = Path("/Users/jeongwoo/.gemini/antigravity-cli/brain/c6233445-1698-42a6-9dc6-accbe7b11d7b/scratch")
-OUT_PATH = Path("/Users/jeongwoo/Documents/GitHub/record to text/메모리/메모리_시나리오_손익비_시뮬레이터.xlsx")
+OUT_PATH = Path(__file__).resolve().parents[1] / "메모리/메모리_시나리오_손익비_시뮬레이터.xlsx"
 MODEL_OUT = SCRATCH_DIR / "cio_memory_20261227_model.json"
 
 RT_RAW = json.loads((SCRATCH_DIR / "neon_redteam_calibrated_20261227.json").read_text(encoding="utf-8"))

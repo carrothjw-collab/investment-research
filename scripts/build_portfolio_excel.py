@@ -12,7 +12,7 @@ from openpyxl.formatting.rule import CellIsRule, FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-OUT_PATH = Path("/Users/jeongwoo/Documents/GitHub/record to text/보유종목_시나리오_손익비_시뮬레이터.xlsx")
+OUT_PATH = Path(__file__).resolve().parents[1] / "보유종목_시나리오_손익비_시뮬레이터.xlsx"
 
 # ── Palette & Styles ──────────────────────────────────────────────────────────
 FONT_NAME = "Apple SD Gothic Neo"

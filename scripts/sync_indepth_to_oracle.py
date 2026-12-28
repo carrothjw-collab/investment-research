@@ -9,7 +9,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 INDEPTH_DIR = WORKDIR / "인뎁스리포트"
 ORACLE_HOST = os.environ.get("INVESTBOT_ORACLE_HOST", "opc@129.225.202.147")
 SSH_KEY = os.path.expanduser(os.environ.get("INVESTBOT_ORACLE_KEY", "~/.ssh/oci_investbot.key"))

@@ -1,11 +1,11 @@
 [1개월 인뎁스 백필 단일 리포트 처리 지침 — 하위 모델(작업자) 추출·크롭 → 상위 모델(검토자) 시각 검수·반려 루프 → Notion 업로드]
 
-`/Users/jeongwoo/Documents/GitHub/record to text/AGENTS.md` 규칙을 준수하여 `/Users/jeongwoo/Documents/GitHub/record to text/인뎁스리포트/backfill_current_item.json`에 지정된 **단 1편의 산업 인뎁스 리포트**를 아래 순서대로 빠짐없이, 깔끔하게 완결 처리할 것.
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md` 규칙을 준수하여 `/Users/jeongwoo/Documents/GitHub/investment-research/인뎁스리포트/backfill_current_item.json`에 지정된 **단 1편의 산업 인뎁스 리포트**를 아래 순서대로 빠짐없이, 깔끔하게 완결 처리할 것.
 
 ---
 
 ### 1단계: 입력 메타 확인 및 하위 모델(작업자) 위임 (`invoke_subagent`, `Model: "Gemini Helium (Medium)"`)
-- `/Users/jeongwoo/Documents/GitHub/record to text/인뎁스리포트/backfill_current_item.json`을 읽어 `date`, `broker`, `title`, `investbot_sector`, `notion_target_url`, `full_path`, `manifest_file`, `text_file`, `slug`를 확인함.
+- `/Users/jeongwoo/Documents/GitHub/investment-research/인뎁스리포트/backfill_current_item.json`을 읽어 `date`, `broker`, `title`, `investbot_sector`, `notion_target_url`, `full_path`, `manifest_file`, `text_file`, `slug`를 확인함.
 - 현재 상위 에이전트(당신)는 **검토자(Reviewer)** 역할을 맡고, 1차 추출·도표 크롭·초안 작성은 **`invoke_subagent`**로 **하위 모델(`Model: "Gemini Helium (Medium)"`, `TypeName: "self"`, `Role: "헬륨 인뎁스 작업자"`)**에게 위임함.
 - 하위 모델(작업자) 작업 규칙:
   1. `text_file`(`extracted_text.md`) 전체를 분석해 핵심 수치·밸류체인·커버리지·리스크를 정리함.

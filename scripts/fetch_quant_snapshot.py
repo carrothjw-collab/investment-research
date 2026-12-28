@@ -1,31 +1,48 @@
 #!/usr/bin/env python3
 """
-매일 05:30 데일리 브리핑 및 매주 일요일 09:00 주간 IC 복기 직전에 실행되는
-정량 시장·거시·보유/관찰 종목 스냅샷 수집기 (Phase 2-A).
+매일 05:10 데일리 브리핑 및 매주 일요일 09:00 주간 IC 복기 직전에 실행되는
+전 섹터 통합 정량 스냅샷 수집기 (Phase 1 v2.0).
 
-- 출력 1: scripts/logs/quant_snapshot_latest.md (에이전트 즉시 참조용)
-- 출력 2: scripts/logs/quant_snapshot_latest.json & quant_snapshot_YYYYMMDD.json (주간 적중률 복기용)
-- 출력 3: quant_dashboard.md 내 <!-- AUTO_QUANT_START --> ~ <!-- AUTO_QUANT_END --> 구간 자동 갱신
+- 단일 SSOT: universe_registry.json (5대 섹터 · 세부 분야 · Locked 앵커 · 통일 20/50/30)
+- 수집 범위:
+  1) 거시 지표 (미 10Y · 환율 · SOX · KOSPI · KOSDAQ · VIX · WTI)
+  2) universe_registry.json 전 종목 시세 (KRW/USD/JPY/EUR) + 실시간 Base R/R · TSR EV · P(1.0) 레이더
+  3) 국내 보유 7종목 + 1군 핵심 종목 외국인·기관 5거래일 수급 (Naver mobile JSON API)
+  4) InvestBot 실물 선행지표 캐시 연동 (TrendForce DRAM 현물가 CSV + 관세청 10일 수출 JSON)
+- 출력:
+  * scripts/logs/quant_snapshot_latest.md
+  * scripts/logs/quant_snapshot_latest.json & quant_snapshot_YYYYMMDD.json
+  * quant_dashboard.md 내 <!-- AUTO_QUANT_START --> ~ <!-- AUTO_QUANT_END --> 및 상단 최종 업데이트 일자
 """
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
-import os
 import re
 import sys
+import time
 import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
+
+import requests
 
 warnings.filterwarnings("ignore")
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 LOGDIR = WORKDIR / "scripts" / "logs"
 DASHBOARD_FILE = WORKDIR / "quant_dashboard.md"
+REGISTRY_PATH = WORKDIR / "universe_registry.json"
+INVESTBOT_DIR = WORKDIR.parent / "InvestBot"
+DRAM_SPOT_CSV = INVESTBOT_DIR / "downloads" / "dram_spot" / "dram_spot_history.csv"
+CUSTOMS_CACHE_JSON = INVESTBOT_DIR / "downloads" / "customs_macro" / "macro_api_cache.json"
+
 AUTO_START = "<!-- AUTO_QUANT_START -->"
 AUTO_END = "<!-- AUTO_QUANT_END -->"
+KST = ZoneInfo("Asia/Seoul")
 
 MACRO_TICKERS = [
     ("^TNX", "미 10년물 국채금리", "pct"),
@@ -37,127 +54,7 @@ MACRO_TICKERS = [
     ("CL=F", "WTI 국제유가", "usd"),
 ]
 
-GLOBAL_TICKERS = [
-    ("NVDA", "엔비디아 (AI)", "usd"),
-    ("MU", "마이크론 (메모리)", "usd"),
-    ("TSM", "TSMC (파운드리)", "usd"),
-    ("GEV", "GE 버노바 (전력)", "usd"),
-    ("ETN", "이튼 (전력)", "usd"),
-    ("CRWD", "크라우드스트라이크 (보안)", "usd"),
-    ("PANW", "팔로알토 (보안)", "usd"),
-    ("COHR", "코히어런트 (광네트워킹)", "usd"),
-    ("LITE", "루멘텀 (광네트워킹)", "usd"),
-    ("RKLB", "로켓랩 (저궤도 우주)", "usd"),
-    ("TTMI", "TTM테크놀로지스 (PCB)", "usd"),
-    ("4062.T", "이비덴 (ABF 기판)", "jpy"),
-]
-
-KOREA_TICKERS = [
-    ("005930", "005930.KS", "삼성전자 (★보유 · 1군 메모리)"),
-    ("005935", "005935.KS", "삼성전자우 (1군 · 교체1순위)"),
-    ("000660", "000660.KS", "SK하이닉스 (★보유 · 1군 메모리)"),
-    ("476260", "476260.KS", "HANARO 반도체핵심공정주도주 (★보유 · ETF)"),
-    ("0167A0", "0167A0.KS", "SOL AI반도체TOP2플러스 (★보유 · ETF 축소권고)"),
-    ("101160", "101160.KQ", "월덱스 (1군 신규1순위 · 파츠)"),
-    ("104830", "104830.KQ", "원익머트리얼즈 (1군 · 특수가스)"),
-    ("402340", "402340.KS", "SK스퀘어 (1군 · SKH 지주)"),
-    ("014680", "014680.KS", "한솔케미칼 (2군 1순위 · 소재)"),
-    ("319660", "319660.KQ", "피에스케이 (2군 1순위 · 장비)"),
-    ("005290", "005290.KQ", "동진쎄미켐 (2군 · PR 소재)"),
-    ("357780", "357780.KQ", "솔브레인 (2군 · 식각소재)"),
-    ("058470", "058470.KQ", "리노공업 (2군 · 테스트소켓)"),
-    ("095340", "095340.KQ", "ISC (2군 · AI소켓)"),
-    ("089970", "089970.KQ", "브이엠 (3군 위성 · 전공정장비)"),
-    ("388210", "388210.KQ", "씨엠티엑스 (3군 조건부 · 4Q OPM 25%+)"),
-    ("166090", "166090.KQ", "하나머티리얼즈 (3군 위성 · 파츠)"),
-    ("098120", "098120.KQ", "마이크로컨텍솔 (3군 위성 · 소켓)"),
-    ("084370", "084370.KQ", "유진테크 (3군 · 전공정장비)"),
-    ("425420", "425420.KQ", "티에프이 (3군 · 소켓)"),
-    ("092870", "092870.KQ", "엑시콘 (4군 경계 · 추격금지)"),
-    ("003160", "003160.KS", "디아이 (4군 경계 · 추격금지)"),
-    ("183300", "183300.KQ", "코미코 (사전제외 · 관찰)"),
-    ("424980", "424980.KQ", "마이크로투나노 (사전제외 · 관찰)"),
-    ("356860", "356860.KQ", "티엘비 (관찰 · PCB)"),
-    ("214450", "214450.KQ", "파마리서치 (관찰 · 에스테틱)"),
-    ("353200", "353200.KS", "대덕전자 (PCB)"),
-    ("007660", "007660.KS", "이수페타시스 (★관심 · PCB)"),
-    ("009150", "009150.KS", "삼성전기 (PCB)"),
-    ("222800", "222800.KQ", "심텍 (★관심 · PCB)"),
-    ("298040", "298040.KS", "효성중공업 (★관심 · 전력기기)"),
-    ("267260", "267260.KS", "HD현대일렉트릭 (전력기기)"),
-    ("001040", "001040.KS", "CJ (★보유 · 지주사)"),
-    ("028260", "028260.KS", "삼성물산 (★보유 · 지주사)"),
-    ("004150", "004150.KS", "한솔홀딩스 (지주사 · 상증세/소각)"),
-    ("012630", "012630.KS", "HDC (★보유 · 지주사)"),
-    ("000150", "000150.KS", "두산 (지주사 · AI CCL)"),
-    ("007700", "007700.KS", "F&F홀딩스 (지주사 · 자사주/승계)"),
-    ("000810", "000810.KS", "삼성화재 (지주사/금융 · 삼성전자 지분)"),
-]
-
-MEMORY_BUY_TRIGGERS = [
-    {"key": "101160", "tier": "1군 (신규1순위)", "name": "월덱스", "target": 24400.0, "unit": "krw", "note": "순현금 41.8% · VIP+AVI 23.1% · 3 ~ 5% 분할"},
-    {"key": "104830", "tier": "1군", "name": "원익머트리얼즈", "target": 31250.0, "unit": "krw", "note": "3Q 순현금 전환 · PBR 0.71x 분할"},
-    {"key": "005935", "tier": "1군 (교체1순위)", "name": "삼성전자우", "target": 149500.0, "unit": "krw", "note": "배당 5.25% 투명계단 · 1월말 우선주 소각 확인"},
-    {"key": "402340", "tier": "1군 (조건부)", "name": "SK스퀘어", "target": 707250.0, "unit": "krw", "note": "12/31 우시 통과 + 70만 이하 시만 부분 스왑"},
-    {"key": "014680", "tier": "2군 (1순위)", "name": "한솔케미칼", "target": 173500.0, "unit": "krw", "note": "10년 OPM 15%+ · 5.1% 순수소각 · 소재 최우선"},
-    {"key": "319660", "tier": "2군 (장비1순위)", "name": "피에스케이", "target": 80250.0, "unit": "krw", "note": "특허 완승 · 모회사 절반 값 · S.6088 제외 확인"},
-    {"key": "005290", "tier": "2군", "name": "동진쎄미켐", "target": 31750.0, "unit": "krw", "note": "정상화 PER 9.5 ~ 10x · 혜주 766억 확인"},
-    {"key": "357780", "tier": "2군", "name": "솔브레인", "target": 220000.0, "unit": "krw", "note": "인산 독점 · 풋부채 674억·회장 담보 감시"},
-    {"key": "058470", "tier": "2군", "name": "리노공업", "target": 48250.0, "unit": "krw", "note": "불황 OPM 45% · 4Q 매출 1,000억 회복 확인"},
-    {"key": "095340", "tier": "2군", "name": "ISC", "target": 99500.0, "unit": "krw", "note": "AI 소켓 1위 · 유휴현금 2,800억"},
-    {"key": "MU", "tier": "2군", "name": "Micron", "target": 680.0, "unit": "usd", "note": "한국 투톱 대비 P/B 할증 축소 확인"},
-    {"key": "089970", "tier": "3군 (위성)", "name": "브이엠", "target": 33750.0, "unit": "krw", "note": "무차입+PEF 해소 · SKH Y1 대형수주 확인"},
-    {"key": "388210", "tier": "3군 (조건부)", "name": "씨엠티엑스", "target": 35250.0, "unit": "krw", "note": "4Q OPM 25%+ 증명 전 매수 금지"},
-    {"key": "166090", "tier": "3군 (위성)", "name": "하나머티리얼즈", "target": 39750.0, "unit": "krw", "note": "OPM 28.6% 1위 · 베트남 보증으로 3 ~ 5% 상한"},
-    {"key": "098120", "tier": "3군 (위성)", "name": "마이크로컨텍솔", "target": 32750.0, "unit": "krw", "note": "4Q 연간 OCF 70%+ 정상화 확인 필수"},
-]
-
-KILL_SWITCH_RULES = [
-    {
-        "key": "005930",
-        "name": "삼성전자 (★보유)",
-        "op": "<",
-        "threshold": 170000.0,
-        "warn_margin_pct": 3.0,
-        "unit": "krw",
-        "desc": "종가 17만 원 방어선 하향 이탈 여부",
-    },
-    {
-        "key": "001040",
-        "name": "CJ (★보유)",
-        "op": "<",
-        "threshold": 95000.0,
-        "warn_margin_pct": 5.0,
-        "unit": "krw",
-        "desc": "종가 95,000원 하향 이탈 여부 (12/24 Bear 기준선)",
-    },
-    {
-        "key": "028260",
-        "name": "삼성물산 (★보유)",
-        "op": "<",
-        "threshold": 250000.0,
-        "warn_margin_pct": 5.0,
-        "unit": "krw",
-        "desc": "종가 250,000원 하향 이탈 여부 (12/24 Bear 기준선)",
-    },
-    {
-        "key": "012630",
-        "name": "HDC (★보유)",
-        "op": "<",
-        "threshold": 18800.0,
-        "warn_margin_pct": 5.0,
-        "unit": "krw",
-        "desc": "종가 18,800원 하향 이탈 여부 (12/24 Bear 기준선)",
-    },
-    {
-        "key": "000660",
-        "name": "SK하이닉스 (★보유)",
-        "op": "<",
-        "threshold": 1150000.0,
-        "warn_margin_pct": 3.0,
-        "unit": "krw",
-        "desc": "종가 115만 원 방어선 하향 이탈 여부",
-    },
+MACRO_KILL_SWITCHES = [
     {
         "key": "^TNX",
         "name": "미 10년물 국채금리",
@@ -177,6 +74,10 @@ KILL_SWITCH_RULES = [
         "desc": "환율 1,480원 돌파 (외국인 수급 이탈 경계)",
     },
 ]
+
+
+def load_registry() -> Dict[str, Any]:
+    return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
 
 def calc_metrics_from_series(closes: List[float], dates: List[str]) -> Optional[Dict[str, Any]]:
@@ -215,13 +116,15 @@ def fetch_via_yfinance(symbol: str) -> Optional[Dict[str, Any]]:
         if closes.empty:
             return None
         dates = [idx.strftime("%Y-%m-%d") for idx in closes.index]
-        return calc_metrics_from_series(closes.tolist(), dates)
+        res = calc_metrics_from_series(closes.tolist(), dates)
+        if res:
+            res["source"] = "YF"
+        return res
     except Exception:
         return None
 
 
 def fetch_korea_ticker(code: str, yf_symbol: str) -> Optional[Dict[str, Any]]:
-    # 1순위: FinanceDataReader (KRX 1차 종가 정밀도 우수)
     try:
         import FinanceDataReader as fdr
 
@@ -237,26 +140,143 @@ def fetch_korea_ticker(code: str, yf_symbol: str) -> Optional[Dict[str, Any]]:
                     return res
     except Exception:
         pass
+    return fetch_via_yfinance(yf_symbol)
 
-    # 2순위: yfinance fallback
-    res = fetch_via_yfinance(yf_symbol)
-    if res:
-        res["source"] = "YF"
-    return res
+
+def _parse_int(val: Any) -> int:
+    if val is None:
+        return 0
+    s = str(val).replace(",", "").replace("+", "").strip()
+    try:
+        return int(float(s))
+    except ValueError:
+        return 0
+
+
+def fetch_naver_investor_flow(code: str) -> Optional[Dict[str, Any]]:
+    url = f"https://m.stock.naver.com/api/stock/{code}/trend"
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=7)
+        if r.status_code != 200:
+            return None
+        rows = r.json()
+        if not isinstance(rows, list) or not rows:
+            return None
+        top5 = rows[:5]
+        frgn_5d_qty = sum(_parse_int(x.get("foreignerPureBuyQuant")) for x in top5)
+        inst_5d_qty = sum(_parse_int(x.get("organPureBuyQuant")) for x in top5)
+        # Approximate KRW value in 억원 using each day's close price
+        frgn_5d_eok = sum(
+            _parse_int(x.get("foreignerPureBuyQuant")) * _parse_int(x.get("closePrice"))
+            for x in top5
+        ) / 1e8
+        inst_5d_eok = sum(
+            _parse_int(x.get("organPureBuyQuant")) * _parse_int(x.get("closePrice"))
+            for x in top5
+        ) / 1e8
+
+        consec_frgn_sell = 0
+        for x in rows:
+            if _parse_int(x.get("foreignerPureBuyQuant")) < 0:
+                consec_frgn_sell += 1
+            else:
+                break
+
+        latest = rows[0]
+        return {
+            "date": latest.get("bizdate", ""),
+            "frgn_hold_ratio": latest.get("foreignerHoldRatio", "—"),
+            "frgn_5d_qty": frgn_5d_qty,
+            "inst_5d_qty": inst_5d_qty,
+            "frgn_5d_eok": round(frgn_5d_eok, 1),
+            "inst_5d_eok": round(inst_5d_eok, 1),
+            "consec_frgn_sell_days": consec_frgn_sell,
+        }
+    except Exception:
+        return None
+
+
+def read_investbot_dram_spot() -> Optional[Dict[str, Any]]:
+    if not DRAM_SPOT_CSV.is_file():
+        return None
+    try:
+        rows_by_prod: Dict[str, List[Tuple[str, float, float]]] = {}
+        with DRAM_SPOT_CSV.open("r", encoding="utf-8", errors="ignore") as f:
+            reader = csv.reader(f)
+            for row in reader:
+                if len(row) < 8 or not re.match(r"^\d{4}-\d{2}-\d{2}$", row[0].strip()):
+                    continue
+                d_str = row[0].strip()
+                prod = row[1].strip()
+                try:
+                    avg = float(row[6])
+                    chg = float(row[7])
+                except ValueError:
+                    continue
+                rows_by_prod.setdefault(prod, []).append((d_str, avg, chg))
+        summary = []
+        latest_date = ""
+        for target in ["DDR5 16Gb (2Gx8) 4800/5600", "DDR4 16Gb (2Gx8) 3200", "DDR4 8Gb (1Gx8) 3200"]:
+            pts = sorted(rows_by_prod.get(target, []))
+            if not pts:
+                continue
+            d_last, p_last, c_last = pts[-1]
+            latest_date = max(latest_date, d_last)
+            p_prev20 = pts[-21][1] if len(pts) >= 21 else pts[0][1]
+            chg_1m = ((p_last - p_prev20) / p_prev20 * 100.0) if p_prev20 > 0 else 0.0
+            summary.append({
+                "product": target,
+                "date": d_last,
+                "avg_usd": round(p_last, 3),
+                "chg_1d": round(c_last, 2),
+                "chg_1m": round(chg_1m, 2),
+            })
+        return {"latest_date": latest_date, "items": summary} if summary else None
+    except Exception:
+        return None
+
+
+def read_investbot_customs_cache() -> Optional[Dict[str, Any]]:
+    if not CUSTOMS_CACHE_JSON.is_file():
+        return None
+    try:
+        data = json.loads(CUSTOMS_CACHE_JSON.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not data:
+            return None
+        ym = sorted(data.keys())[-1]
+        bucket = data[ym]
+        # pick highest populated period ('3' > '2' > '1')
+        for p_key, p_lbl in [("3", "월 전체"), ("2", "1~20일"), ("1", "1~10일")]:
+            vals = bucket.get(p_key, {})
+            if vals and vals.get("반도체", 0) > 0:
+                return {
+                    "yyyymm": ym,
+                    "period": p_lbl,
+                    "total_usd_b": round(vals.get("전체(수출총액)", 0) / 1e6, 2),
+                    "semi_usd_b": round(vals.get("반도체", 0) / 1e6, 2),
+                    "ship_usd_b": round(vals.get("선박", 0) / 1e6, 2),
+                    "comp_usd_b": round(vals.get("컴퓨터주변기기", 0) / 1e6, 2),
+                }
+        return None
+    except Exception:
+        return None
 
 
 def fmt_price(price: Optional[float], unit: str) -> str:
     if price is None:
         return "조회 불가"
-    if unit == "krw":
+    u = unit.lower()
+    if u == "krw":
         return f"{int(round(price)):,}원"
-    if unit == "usd":
+    if u == "usd":
         return f"${price:,.2f}"
-    if unit == "jpy":
+    if u == "eur":
+        return f"€{price:,.2f}"
+    if u == "jpy":
         return f"¥{int(round(price)):,}"
-    if unit == "pct":
+    if u == "pct":
         return f"{price:.2f}%"
-    if unit == "fx":
+    if u == "fx":
         return f"{price:,.1f}원"
     return f"{price:,.2f}"
 
@@ -268,10 +288,40 @@ def fmt_pct(val: Optional[float]) -> str:
     return f"{sign}{val:.2f}%"
 
 
-def evaluate_kill_switches(records: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
+def fmt_eok(val: Optional[float]) -> str:
+    if val is None:
+        return "—"
+    sign = "+" if val > 0 else ""
+    return f"{sign}{val:,.0f}억"
+
+
+def evaluate_kill_switches(
+    registry: Dict[str, Any], records: Dict[str, Dict[str, Any]], flows: Dict[str, Dict[str, Any]]
+) -> List[Dict[str, str]]:
     alerts: List[Dict[str, str]] = []
-    for rule in KILL_SWITCH_RULES:
+    rules = []
+    for item in registry.get("anchored_items", []):
+        ks = item.get("kill_switch")
+        if ks and ks.get("threshold") is not None:
+            rules.append({
+                "key": item["code"],
+                "name": f"{item['name']} ({'★보유' if item.get('held') else item['sector']})",
+                "op": ks.get("op", "<"),
+                "threshold": float(ks["threshold"]),
+                "warn_margin_pct": 3.0 if item["sector"] == "메모리" else 5.0,
+                "unit": item["unit"],
+                "desc": ks.get("desc", ""),
+            })
+    rules.extend(MACRO_KILL_SWITCHES)
+
+    for rule in rules:
         rec = records.get(rule["key"])
+        fl = flows.get(rule["key"])
+        flow_str = ""
+        if fl:
+            flow_str = f" · 외인5D {fmt_eok(fl['frgn_5d_eok'])}"
+            if fl["consec_frgn_sell_days"] >= 3:
+                flow_str += f"({fl['consec_frgn_sell_days']}일연속↓)"
         if not rec or rec.get("price") is None:
             alerts.append({
                 "name": rule["name"],
@@ -281,7 +331,6 @@ def evaluate_kill_switches(records: Dict[str, Dict[str, Any]]) -> List[Dict[str,
                 "desc": rule["desc"],
             })
             continue
-
         cur = float(rec["price"])
         thr = float(rule["threshold"])
         margin = float(rule["warn_margin_pct"]) / 100.0
@@ -291,10 +340,9 @@ def evaluate_kill_switches(records: Dict[str, Dict[str, Any]]) -> List[Dict[str,
         else:
             near = (cur <= thr * (1.0 + margin)) if rule["op"] == "<" else (cur >= thr * (1.0 - margin))
             status = "🟡 주의 (임계 근접)" if near else "🟢 안전"
-
         alerts.append({
             "name": rule["name"],
-            "current": f"{fmt_price(cur, rule['unit'])} ({rec.get('date', '')})",
+            "current": f"{fmt_price(cur, rule['unit'])} ({rec.get('date', '')}){flow_str}",
             "threshold": fmt_price(thr, rule["unit"]),
             "status": status,
             "desc": rule["desc"],
@@ -302,72 +350,146 @@ def evaluate_kill_switches(records: Dict[str, Dict[str, Any]]) -> List[Dict[str,
     return alerts
 
 
-def evaluate_buy_triggers(records: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
-    rows: List[Dict[str, str]] = []
-    for item in MEMORY_BUY_TRIGGERS:
-        rec = records.get(item["key"])
+def evaluate_all_sector_triggers(
+    registry: Dict[str, Any], records: Dict[str, Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+    rows: List[Dict[str, Any]] = []
+    for item in registry.get("anchored_items", []):
+        tier = str(item.get("tier", ""))
+        # Skip pure ETFs / 4군 avoid from buy trigger alert table (still tracked in prices!)
+        if "4군" in tier or "축소" in tier or ("ETF" in item.get("name", "")):
+            continue
+        if item.get("sub_sector") == "1-8_지주ETF" and ("SOL" in item.get("name", "") or "HANARO" in item.get("name", "")):
+            continue
+        code = item["code"]
+        rec = records.get(code)
+        p10 = float(item["p10"])
+        bear = float(item["bear"])
+        base = float(item["base"])
+        bull = float(item["bull"])
+        div_y = float(item.get("div_yield", 0.0))
+
         if not rec or rec.get("price") is None:
-            rows.append({
-                "tier": item["tier"],
-                "name": item["name"],
-                "current": "조회 불가",
-                "target": fmt_price(item["target"], item["unit"]),
-                "gap": "—",
-                "status": "⚪ 확인 필요",
-                "note": item["note"],
-            })
             continue
         cur = float(rec["price"])
-        tgt = float(item["target"])
-        gap_pct = ((cur - tgt) / tgt) * 100.0 if tgt > 0 else 0.0
-        if cur <= tgt:
+        gap_pct = ((cur - p10) / p10) * 100.0 if p10 > 0 else 0.0
+        r_bull = (bull - cur) / cur
+        r_base = (base - cur) / cur
+        r_bear = (bear - cur) / cur
+        live_ev = (0.20 * r_bull + 0.50 * r_base + 0.30 * r_bear + div_y) * 100.0
+        live_rr = (r_base / abs(r_bear)) if r_bear < 0 else 9.99
+
+        if cur <= p10:
             status = "🟢 진입가 도달"
+            rank_bucket = 0
         elif gap_pct <= 5.0:
-            status = "🟡 진입 근접 (5% 내)"
+            status = "🟡 5% 내 근접"
+            rank_bucket = 1
         else:
             status = "⚪ 대기"
+            rank_bucket = 2
+
         rows.append({
-            "tier": item["tier"],
+            "sector": item["sector"],
+            "sub_sector": item["sub_sector"],
+            "formula_id": item["formula_id"],
+            "tier": tier,
+            "code": code,
             "name": item["name"],
-            "current": f"{fmt_price(cur, item['unit'])} ({fmt_pct(rec.get('chg_1d'))})",
-            "target": fmt_price(tgt, item["unit"]),
-            "gap": fmt_pct(gap_pct),
+            "held": bool(item.get("held", False)),
+            "unit": item["unit"],
+            "price": cur,
+            "chg_1d": rec.get("chg_1d"),
+            "p10": p10,
+            "gap_pct": round(gap_pct, 2),
+            "live_rr": round(live_rr, 2),
+            "live_tsr_ev": round(live_ev, 2),
             "status": status,
-            "note": item["note"],
+            "rank_bucket": rank_bucket,
+            "sector_kpi": item.get("sector_kpi", ""),
+            "sector_trap": item.get("sector_trap", ""),
         })
+
+    rows.sort(key=lambda x: (x["rank_bucket"], -x["live_rr"], -x["live_tsr_ev"]))
     return rows
 
 
 def build_markdown(
     now_str: str,
     macro_rows: List[Tuple[str, str, Optional[Dict[str, Any]]]],
-    global_rows: List[Tuple[str, str, Optional[Dict[str, Any]]]],
-    kr_rows: List[Tuple[str, Optional[Dict[str, Any]]]],
+    registry: Dict[str, Any],
+    records: Dict[str, Dict[str, Any]],
+    flows: Dict[str, Dict[str, Any]],
     ks_rows: List[Dict[str, str]],
-    bt_rows: List[Dict[str, str]],
+    bt_rows: List[Dict[str, Any]],
+    dram_spot: Optional[Dict[str, Any]],
+    customs: Optional[Dict[str, Any]],
     success_count: int,
     total_count: int,
 ) -> str:
     lines: List[str] = []
-    lines.append(f"- **자동 스냅샷 기준 시각**: {now_str} (수집 성공: **{success_count} / {total_count}** 종목)")
+    lines.append(f"- **자동 스냅샷 기준 시각**: {now_str} (수집 성공: **`{success_count} / {total_count}`** 종목 · 수급 **`{len(flows)}`** 종목 · SSOT: `universe_registry.json` 통일 `20/50/30`)")
     lines.append("")
-    lines.append("### 🚦 정량 Kill-Switch 자동 체크")
+
+    # 1. Kill-Switch
+    lines.append("### 🚦 정량 Kill-Switch 자동 체크 (외인 5일 수급 통합)")
     lines.append("")
-    lines.append("| 항목 | 최신 실측치 | 임계 기준 | 판정 상태 | 체크 내용 |")
+    lines.append("| 항목 | 최신 실측치 (수급 포함) | 임계 기준 | 판정 상태 | 체크 내용 |")
     lines.append("| --- | :---: | :---: | :---: | --- |")
     for a in ks_rows:
         lines.append(f"| **{a['name']}** | {a['current']} | {a['threshold']} | {a['status']} | {a['desc']} |")
 
+    # 2. Cross-Sector P(1.0) Top 18 Radar
     lines.append("")
-    lines.append("### 🎯 메모리 핵심 종목 매수 진입가(`P1.0`) 자동 레이더 (`2026-12-27` 정본 기준)")
+    lines.append("### 🎯 5대 전 섹터 통합 `P(1.0)` 진입가 레이더 & 실시간 손익비 Top 18 (`20/50/30` 통일)")
     lines.append("")
-    lines.append("| 군 | 종목명 | 최신 종가 (1D) | 진입가 `P(1.0)` | 괴리율 | 상태 | 핵심 조건 |")
-    lines.append("| :---: | --- | :---: | :---: | :---: | :---: | --- |")
-    for b in bt_rows:
+    lines.append("| 섹터 (세부 분야) | 종목명 | 최신가 (`1D`) | `P(1.0)` | 괴리율 | 실시간 `R/R` | 통일 `TSR EV` | 상태 | 핵심 KPI |")
+    lines.append("| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | --- |")
+    shown = [r for r in bt_rows if r["rank_bucket"] <= 1]
+    rest = [r for r in bt_rows if r["rank_bucket"] == 2]
+    radar_list = (shown + rest)[:18]
+    for r in radar_list:
+        star = "★" if r["held"] else ""
+        kpi_short = r["sector_kpi"].split("|")[-1].strip()[:36]
         lines.append(
-            f"| {b['tier']} | **{b['name']}** | {b['current']} | **{b['target']}** | {b['gap']} | {b['status']} | {b['note']} |"
+            f"| {r['sector']} · `{r['sub_sector'].split('_', 1)[-1]}` | **{star}{r['name']}** | "
+            f"{fmt_price(r['price'], r['unit'])} ({fmt_pct(r['chg_1d'])}) | **{fmt_price(r['p10'], r['unit'])}** | "
+            f"{fmt_pct(r['gap_pct'])} | `{r['live_rr']:.2f}배` | `{r['live_tsr_ev']:+.1f}%` | {r['status']} | {kpi_short} |"
         )
 
+    # 3. Foreign/Inst 5D Flow Table
+    if flows:
+        lines.append("")
+        lines.append("### 💰 국내 보유 · 1군 핵심 외국인·기관 5거래일 누적 수급 (`Naver JSON`)")
+        lines.append("")
+        lines.append("| 섹터 | 종목명 | 기준일 | 외인 보유율 | 외인 `5D` (추정) | 기관 `5D` (추정) | 외인 연속순매도 |")
+        lines.append("| :---: | --- | :---: | :---: | :---: | :---: | :---: |")
+        items_by_code = {x["code"]: x for x in registry.get("anchored_items", []) + registry.get("extra_watch_items", [])}
+        for code, fl in sorted(flows.items(), key=lambda kv: (0 if items_by_code.get(kv[0], {}).get("held") else 1, kv[1]["frgn_5d_eok"])):
+            meta = items_by_code.get(code, {})
+            star = "★" if meta.get("held") else ""
+            c_days = f"⚠️ {fl['consec_frgn_sell_days']}일" if fl["consec_frgn_sell_days"] >= 3 else f"{fl['consec_frgn_sell_days']}일"
+            lines.append(
+                f"| {meta.get('sector', '')} | **{star}{meta.get('name', code)}** | {fl['date']} | "
+                f"{fl['frgn_hold_ratio']} | {fmt_eok(fl['frgn_5d_eok'])} | {fmt_eok(fl['inst_5d_eok'])} | {c_days} |"
+            )
+
+    # 4. InvestBot Leading Indicators
+    if dram_spot or customs:
+        lines.append("")
+        lines.append("### 🏭 `InvestBot` 연동 실물 선행지표 요약")
+        lines.append("")
+        if dram_spot:
+            parts = [f"`{x['product']}` **${x['avg_usd']}** (`1D {x['chg_1d']:+.2f}%` · `1M {x['chg_1m']:+.1f}%`)" for x in dram_spot["items"]]
+            lines.append(f"- **TrendForce DRAM 현물가** *(캐시 기준일 `{dram_spot['latest_date']}`)*: " + " · ".join(parts))
+        if customs:
+            lines.append(
+                f"- **관세청 수출 캐시** *(`{customs['yyyymm']}` {customs['period']})*: "
+                f"총수출 **`${customs['total_usd_b']}B`** · 반도체 **`${customs['semi_usd_b']}B`** · "
+                f"컴퓨팅주변기기 `${customs['comp_usd_b']}B` · 선박 `${customs['ship_usd_b']}B`"
+            )
+
+    # 5. Macro table
     lines.append("")
     lines.append("### 🌐 거시 · 금리 · 환율 · 대표 지수")
     lines.append("")
@@ -382,66 +504,64 @@ def build_markdown(
         else:
             lines.append(f"| **{label}** | — | 조회 불가 | — | — | — | — |")
 
+    # 6. Held 7 positions + Key sector quotes compact table
     lines.append("")
-    lines.append("### 🇰🇷 국내 보유 7종목 · 핵심 관찰/피어 종목")
+    lines.append("### 🛡️ 보유 7종목 · 섹터별 핵심 종목 시세 (`universe_registry.json` 전수)")
     lines.append("")
-    lines.append("| 종목명 | 기준일 | 최신 종가 | 1D | 5D | 1M | 52주 고점 대비 |")
-    lines.append("| --- | :---: | :---: | :---: | :---: | :---: | :---: |")
-    for label, rec in kr_rows:
-        if rec:
-            lines.append(
-                f"| **{label}** | {rec['date']} | **{fmt_price(rec['price'], 'krw')}** | "
-                f"{fmt_pct(rec['chg_1d'])} | {fmt_pct(rec['chg_5d'])} | {fmt_pct(rec['chg_1m'])} | {fmt_pct(rec['from_52w_high'])} |"
-            )
-        else:
-            lines.append(f"| **{label}** | — | 조회 불가 | — | — | — | — |")
-
-    lines.append("")
-    lines.append("### 🇺🇸🇯🇵 글로벌 5+1 섹터 대장주 (피어 벤치마크)")
-    lines.append("")
-    lines.append("| 종목명 | 기준일 | 최신 종가 | 1D | 5D | 1M | 52주 고점 대비 |")
-    lines.append("| --- | :---: | :---: | :---: | :---: | :---: | :---: |")
-    for label, unit, rec in global_rows:
-        if rec:
-            lines.append(
-                f"| **{label}** | {rec['date']} | **{fmt_price(rec['price'], unit)}** | "
-                f"{fmt_pct(rec['chg_1d'])} | {fmt_pct(rec['chg_5d'])} | {fmt_pct(rec['chg_1m'])} | {fmt_pct(rec['from_52w_high'])} |"
-            )
-        else:
-            lines.append(f"| **{label}** | — | 조회 불가 | — | — | — | — |")
-
+    lines.append("| 섹터 | 종목명 (`분류`) | 기준일 | 최신 종가 | 1D | 5D | 1M | 52주 고점 대비 |")
+    lines.append("| :---: | --- | :---: | :---: | :---: | :---: | :---: | :---: |")
+    all_items = registry.get("anchored_items", []) + registry.get("extra_watch_items", [])
+    seen = set()
+    # Held first, then core watch/benchmark
+    ordered = sorted(all_items, key=lambda x: (0 if x.get("held") else 1, x.get("sector", ""), x.get("sub_sector", "")))
+    for item in ordered:
+        c = item["code"]
+        if c in seen:
+            continue
+        seen.add(c)
+        rec = records.get(c)
+        if not rec:
+            continue
+        star = "★" if item.get("held") else ""
+        u = item.get("unit") or item.get("currency", "KRW").lower()
+        lines.append(
+            f"| {item['sector']} | **{star}{item['name']}** (`{item['tier'][:10]}`) | {rec['date']} | "
+            f"**{fmt_price(rec['price'], u)}** | {fmt_pct(rec['chg_1d'])} | {fmt_pct(rec['chg_5d'])} | "
+            f"{fmt_pct(rec['chg_1m'])} | {fmt_pct(rec['from_52w_high'])} |"
+        )
     return "\n".join(lines)
 
 
-def update_dashboard_auto_section(md_block: str) -> bool:
+def update_dashboard(md_block: str, now_str: str) -> bool:
     if not DASHBOARD_FILE.exists():
         return False
     text = DASHBOARD_FILE.read_text(encoding="utf-8")
-    pattern = re.compile(
-        re.escape(AUTO_START) + r".*?" + re.escape(AUTO_END),
-        flags=re.DOTALL,
+    # Auto-sync header update timestamp
+    text = re.sub(
+        r"(> - \*\*최종 업데이트\*\*: ).*",
+        rf"\g<1>{now_str} (`universe_registry.json` 전 섹터 자동 연동)",
+        text,
+        count=1,
     )
+    pattern = re.compile(re.escape(AUTO_START) + r".*?" + re.escape(AUTO_END), flags=re.DOTALL)
     if not pattern.search(text):
         return False
     replacement = f"{AUTO_START}\n{md_block}\n{AUTO_END}"
-    updated = pattern.sub(lambda _: replacement, text, count=1)
-    DASHBOARD_FILE.write_text(updated, encoding="utf-8")
+    DASHBOARD_FILE.write_text(pattern.sub(lambda _: replacement, text, count=1), encoding="utf-8")
     return True
 
 
 def main() -> int:
     LOGDIR.mkdir(parents=True, exist_ok=True)
-    now = dt.datetime.now()
+    now = dt.datetime.now(KST)
     now_str = now.strftime("%Y-%m-%d %H:%M KST")
     today_tag = now.strftime("%Y%m%d")
 
+    registry = load_registry()
     records: Dict[str, Dict[str, Any]] = {}
     macro_rows: List[Tuple[str, str, Optional[Dict[str, Any]]]] = []
-    global_rows: List[Tuple[str, str, Optional[Dict[str, Any]]]] = []
-    kr_rows: List[Tuple[str, Optional[Dict[str, Any]]]] = []
-
     success_count = 0
-    total_count = len(MACRO_TICKERS) + len(GLOBAL_TICKERS) + len(KOREA_TICKERS)
+    total_count = len(MACRO_TICKERS)
 
     for sym, label, unit in MACRO_TICKERS:
         rec = fetch_via_yfinance(sym)
@@ -450,32 +570,46 @@ def main() -> int:
             success_count += 1
         macro_rows.append((label, unit, rec))
 
-    for sym, label, unit in GLOBAL_TICKERS:
-        rec = fetch_via_yfinance(sym)
-        if rec:
-            records[sym] = rec
-            success_count += 1
-        global_rows.append((label, unit, rec))
-
-    for code, yf_sym, label in KOREA_TICKERS:
-        rec = fetch_korea_ticker(code, yf_sym)
+    all_items = registry.get("anchored_items", []) + registry.get("extra_watch_items", [])
+    seen_codes = set()
+    flow_targets: List[str] = []
+    for item in all_items:
+        code = item["code"]
+        if code in seen_codes:
+            continue
+        seen_codes.add(code)
+        total_count += 1
+        yf_sym = item["yf"]
+        is_kr = bool(re.fullmatch(r"\d{5}[0-9A-Z]", code))
+        rec = fetch_korea_ticker(code, yf_sym) if is_kr else fetch_via_yfinance(yf_sym)
         if rec:
             records[code] = rec
             success_count += 1
-        kr_rows.append((label, rec))
+        # Collect investor flow for held + 1군 + key KR watch (skip ETFs)
+        tier = str(item.get("tier", ""))
+        if is_kr and ("ETF" not in item.get("name", "") and "SOL" not in item.get("name", "") and "HANARO" not in item.get("name", "")):
+            if item.get("held") or ("1군" in tier) or code in ("014680", "319660", "298040", "267260", "062040", "353200", "007660"):
+                flow_targets.append(code)
 
-    ks_rows = evaluate_kill_switches(records)
-    bt_rows = evaluate_buy_triggers(records)
-    md_block = build_markdown(now_str, macro_rows, global_rows, kr_rows, ks_rows, bt_rows, success_count, total_count)
+    flows: Dict[str, Dict[str, Any]] = {}
+    for code in flow_targets:
+        fl = fetch_naver_investor_flow(code)
+        if fl:
+            flows[code] = fl
+        time.sleep(0.08)
 
-    # 1) scripts/logs/quant_snapshot_latest.md 저장
-    latest_md = LOGDIR / "quant_snapshot_latest.md"
-    latest_md.write_text(
-        f"# 📊 정량 시장 · 보유/관찰 종목 자동 스냅샷 ({today_tag})\n\n{md_block}\n",
-        encoding="utf-8",
+    dram_spot = read_investbot_dram_spot()
+    customs = read_investbot_customs_cache()
+    ks_rows = evaluate_kill_switches(registry, records, flows)
+    bt_rows = evaluate_all_sector_triggers(registry, records)
+
+    md_block = build_markdown(
+        now_str, macro_rows, registry, records, flows, ks_rows, bt_rows, dram_spot, customs, success_count, total_count
     )
 
-    # 2) JSON 저장 (최신 + 일자별 히스토리 → 주간 적중률 복기 원천)
+    latest_md = LOGDIR / "quant_snapshot_latest.md"
+    latest_md.write_text(f"# 📊 정량 시장 · 전 섹터 통합 자동 스냅샷 ({today_tag})\n\n{md_block}\n", encoding="utf-8")
+
     payload = {
         "generated_at": now_str,
         "date": today_tag,
@@ -483,27 +617,19 @@ def main() -> int:
         "total_count": total_count,
         "kill_switches": ks_rows,
         "buy_triggers": bt_rows,
+        "investor_flows": flows,
+        "dram_spot": dram_spot,
+        "customs_cache": customs,
         "records": records,
     }
-    (LOGDIR / "quant_snapshot_latest.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    (LOGDIR / f"quant_snapshot_{today_tag}.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    (LOGDIR / "quant_snapshot_latest.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    (LOGDIR / f"quant_snapshot_{today_tag}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 3) quant_dashboard.md 자동 영역 업데이트 (1건 이상 성공 시 덮어쓰기; 0건이면 기존 숫자 보호)
-    updated_dashboard = False
-    if success_count > 0:
-        updated_dashboard = update_dashboard_auto_section(md_block)
-    else:
-        print("[WARN] Network unavailable or 0 tickers fetched; preserving existing quant_dashboard.md auto section.")
-
+    updated_dashboard = update_dashboard(md_block, now_str) if success_count > 0 else False
     print(
         f"[QUANT] Done at {now_str} | fetched={success_count}/{total_count} | "
-        f"dashboard_updated={updated_dashboard} | md={latest_md}"
+        f"triggers={len(bt_rows)} | flows={len(flows)} | dram={'OK' if dram_spot else 'N/A'} | "
+        f"customs={'OK' if customs else 'N/A'} | dashboard_updated={updated_dashboard}"
     )
     return 0
 

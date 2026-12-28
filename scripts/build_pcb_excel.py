@@ -16,7 +16,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 SCRATCH = Path("/Users/jeongwoo/.gemini/antigravity-cli/brain/73f31969-272b-436b-a4d7-7bd764ad3827/scratch")
-OUT_PATH = Path("/Users/jeongwoo/Documents/GitHub/record to text/PCB/PCB_시나리오_손익비_시뮬레이터.xlsx")
+OUT_PATH = Path(__file__).resolve().parents[1] / "PCB/PCB_시나리오_손익비_시뮬레이터.xlsx"
 
 model = json.loads((SCRATCH / "cio_pcb_final_model.json").read_text(encoding="utf-8"))
 univ = json.loads((SCRATCH / "pcb_universe_full.json").read_text(encoding="utf-8"))

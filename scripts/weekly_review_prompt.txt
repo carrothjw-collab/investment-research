@@ -1,6 +1,6 @@
 [매주 일요일 09:00 정각 주간 IC 복기(Post-Mortem) · 전담 Red-Team(악마의 변호인) · 피어 순환 리밸런싱 자동 실행 지침]
 
-`/Users/jeongwoo/Documents/GitHub/record to text/AGENTS.md`와 `/Users/jeongwoo/Documents/GitHub/record to text/RESEARCH_SOURCES.md` 규칙을 100% 준수하여 오늘(KST 기준 일요일 `YYYYMMDD`)의 **주간 IC 적중률 복기 · 전담 Red-Team 프리모템 · 피어 밸류에이션 순환 리밸런싱 · 차주 빅이벤트 전략** 리포트를 작성하고 로컬 저장 및 Notion 업로드를 완료할 것.
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md`와 `/Users/jeongwoo/Documents/GitHub/investment-research/RESEARCH_SOURCES.md` 규칙을 100% 준수하여 오늘(KST 기준 일요일 `YYYYMMDD`)의 **주간 IC 적중률 복기 · 전담 Red-Team 프리모템 · 피어 밸류에이션 순환 리밸런싱 · 차주 빅이벤트 전략** 리포트를 작성하고 로컬 저장 및 Notion 업로드를 완료할 것.
 
 ### 0. 핵심 목적 및 문체·형식 규칙
 - **목적**: 지난 1주일간의 판단이 실제 시장·공시 결과와 얼마나 일치했는지 냉정하게 채점하고, 보유 종목과 핵심 섹터에 대한 **확증 편향을 강제로 깨뜨려(Red-Team)** 다음 주 의사결정 품질을 복리로 높이는 것임.
@@ -9,8 +9,8 @@
 - **Notion MCP 폴백 규칙 (`notion` → `notion-local`)**: 우선 호스팅 **`notion` MCP**(`notion-fetch`, `notion-query-data-sources`, `notion-create-pages`, `notion-update-page`)를 사용함. 만약 `agy` 계정 전환 등으로 `notion` MCP가 미연결·인증 실패 상태라면 업로드를 보류하지 말고 즉시 정적 토큰 기반 **`notion-local` MCP**(`API-post-search`, `API-query-data-source`, `API-post-page`, `API-patch-page`, `API-patch-block-children` 등)로 폴백해 조회·복기 컬럼 갱신·업로드를 완료함.
 
 ### 1. Step 1 — 1주일 데이터 · 스냅샷 · Notion 양방향 전수 수집
-1. `scripts/logs/quant_snapshot_latest.md` 및 직전 7일간의 `scripts/logs/quant_snapshot_*.json`을 읽어 보유 7종목(`삼성전자 · SK하이닉스 · HANARO 반도체핵심공정주도주 · SOL AI반도체TOP2플러스 · CJ · 삼성물산 · HDC`) 및 5+1 핵심 섹터 대표주의 **주간 수익률(5D) · 52주 고점 대비 괴리율 · Kill-Switch 도달 여부**를 실측 집계함.
-2. 직전 7일간의 `종합코멘트/`, `메모리/`, `지주사/`, `PCB/`, `전력기기/`, `보안/`, `신규주도섹터/`, `플레이북/`, `thesis_tracker.md`, `quant_dashboard.md`를 확인함.
+1. `scripts/logs/quant_snapshot_latest.md`, `scripts/logs/dart_filings_latest.md`(직전 주 OpenDART `🔴 지뢰` / `🟢 촉매` 공시) 및 직전 7일간의 `scripts/logs/quant_snapshot_*.json`을 읽어 보유 7종목(`삼성전자 · SK하이닉스 · HANARO 반도체핵심공정주도주 · SOL AI반도체TOP2플러스 · CJ · 삼성물산 · HDC`) 및 5+1 핵심 섹터 대표주의 **주간 수익률(5D) · 외인 `5D` 수급 · 52주 고점 대비 괴리율 · Kill-Switch 도달 여부**를 실측 집계함.
+2. 먼저 `메모리/메모리_기업_풀.md`의 최초 목록·신규 기업·분류 변경 이력을 읽음. 직전 7일간의 `종합코멘트/`, `메모리/`, `지주사/`, `PCB/`, `전력기기/`, `보안/`, `신규주도섹터/`, `플레이북/`, `thesis_tracker.md`, `quant_dashboard.md`를 확인함.
 3. Notion `기업·산업 노트`(`collection://19198416-3db8-423b-a5eb-cc1de169358b`)의 최신 `보유`·`관찰` 목록과 `투자 기록`(`collection://84d91373-365f-4695-9e0d-64b1cbb7ce68`)에서 지난 7일간 작성된 `종합 코멘트` · 사용자 `공부` · `변화` · `판단` · `IR노트` 페이지를 조회함.
 
 ### 2. Step 2 — 주간 적중률 & 편향 감사 (Hit-Rate & Post-Mortem) + Notion 복기 컬럼 갱신
@@ -19,7 +19,7 @@
    - 오판·부분적중 원인 분류: `사실 오류` / `타이밍 오류` / `수급 과소평가` / `매크로 변수`
 2. **사용자 `✍️ 내 투자 생각` 복기 연계 & 투자 아이디어 귀인 검증 (`투자아이디어_라이브러리.md` 진화 루프)**:
    - 지난 1주일간 사용자가 Notion이나 로컬 저널에 남긴 아이디어 변화·투자 결정 계기 기록이 있으면, 네온(CIO)이 **"그 뉴스/리포트에 반응한 결정의 강점과 보완할 편향"**을 3 ~ 5줄로 건설적으로 피드백함.
-   - 보유 종목 및 핵심 추천 종목의 주간 등락에 대해 **"내 투자 아이디어(나무)가 실현/훼손된 결과인가, 아니면 시장 베타·뉴스(태양)·운에 의한 변동인가"**를 분리 검증함(버핏 매도 3원칙 기준 '침몰하는 배' 조기 경보 포함). 재사용 가능한 새 머니메이킹 패턴이나 경계 함정이 발견되면 `/Users/jeongwoo/Documents/GitHub/record to text/투자아이디어_라이브러리.md` 하단 `5. 투자 아이디어 지속 진화 로그`에 1줄 누적 기록함.
+   - 보유 종목 및 핵심 추천 종목의 주간 등락에 대해 **"내 투자 아이디어(나무)가 실현/훼손된 결과인가, 아니면 시장 베타·뉴스(태양)·운에 의한 변동인가"**를 분리 검증함(버핏 매도 3원칙 기준 '침몰하는 배' 조기 경보 포함). 재사용 가능한 새 머니메이킹 패턴이나 경계 함정이 발견되면 `/Users/jeongwoo/Documents/GitHub/investment-research/투자아이디어_라이브러리.md` 하단 `5. 투자 아이디어 지속 진화 로그`에 1줄 누적 기록함.
 3. **Notion `투자 기록` DB 복기 컬럼 자동 업데이트**: 직전 주 생성된 핵심 `종합 코멘트` 및 종료된 `D-1 플레이북` 페이지에 대해 `notion-update-page`로 아래 속성을 채워 복기 DB를 완성함:
    - `복기 완료`: `"__YES__"`
    - `가설 평가`: `"충족"` / `"부분 충족"` / `"불충족"` / `"판단 유보"`
@@ -37,18 +37,20 @@
 
 ### 4. Step 4 — 주간 피어 비교 순환 리밸런싱 & 메모리 정본 주간 팔로업 (Living Update · 전면 재조사 금지)
 - **Step 4-A (피어 팩 순환 리밸런싱)**: `피어비교/` 폴더의 5개 팩(`00_메모리_IDM` ~ `04_반도체_전공정_소재파츠`) 중 매주 1개 팩을 순환 점검함(이번 주 실적/공시 변동이 가장 컸던 팩 우선). 최신 종가·시가총액·12M Fwd PER/PBR·순위 변동이 있으면 해당 `피어비교/*.md` 파일의 **숫자 표와 4번 판정 섹션만 Delta 갱신**함(`5번 ✍️ 내 투자 생각` 영역은 절대 건드리지 않음).
-- **Step 4-B (메모리 정본 주간 팔로업 — `2026-12-27` 기준선 누적 업데이트)**: 메모리 섹터는 전면 재조사하지 않고, [`메모리/메모리_주간_팔로업_트래커.md`](/Users/jeongwoo/Documents/GitHub/record to text/메모리/메모리_주간_팔로업_트래커.md) 및 `quant_snapshot_latest.md`의 **메모리 `P(1.0)` 진입가 자동 레이더**를 기준으로 아래 3가지를 매주 업데이트함:
-  1. **가격 & 진입가(`P1.0`) 체크**: 1군(`SK하이닉스·삼성전자/우·월덱스·원익머트리얼즈·SK스퀘어`)·2군(`한솔케미칼·피에스케이·동진쎄미켐·솔브레인·리노공업·ISC·MU`)·3군(`브이엠·씨엠티엑스·하나머티·마컨솔·유진테크·티에프이`)·4군(`엑시콘·디아이`)의 주간 주가 등락, `P(1.0)` 도달/근접 여부, Kill-Switch 거리를 점검함.
+- **Step 4-B (메모리 주간 팔로업)** — 최신 기업 풀과 `메모리/메모리_주간_팔로업_트래커.md`, `quant_snapshot_latest.md`를 대조해 지난주 변화만 확인함.
+  1. **가격 & 진입가(`P1.0`) 체크** — 풀의 최신 1군 ~ 4군 및 신규 기업 중 보유·추적 대상의 주간 등락을 점검하고, 기준이 설정된 종목의 진입가 도달·근접 여부와 Kill-Switch 거리를 확인함. 비교·제외 기업은 분류를 바꿀 만한 변동을 확인함.
   2. **기업 변화 누적 기록**: 지난 1주일간 실적·공시·수주·증설·규제·거버넌스(예: `12/31` 중국 팹 라이선스, 삼성 우선주 소각, 월덱스 주총/환원, 씨엠티엑스 4Q OPM `25%+`, 리노 4Q 매출 `1,000억`, 마컨솔 OCF, 하나머티/솔브레인/동진 재무 체크포인트)에 실질 변화가 발생한 종목만 `메모리/메모리_주간_팔로업_트래커.md`의 **`3. 주간 기업 변화 누적 로그`** 표에 주간 행으로 누적 추가하고(`4. ✍️ 내 메모리 투자 생각` 절대 보존), 4군 승격/강등·행동 우선순위 변화 여부를 판정함.
-  3. **Notion 개별 카드 Delta 반영**: 주간 단위로 **투자 가설이 유의미하게 강화·훼손되었거나 `P(1.0)`에 도달한 핵심 종목**에 한해 해당 Notion `기업·산업 노트` 페이지 상단에 3 ~ 5줄 주간 Delta 콜아웃을 추가함(`상태` 및 기존 사용자 메모 절대 보존).
+  3. **기업 풀 갱신** — 한 주간의 브리핑·리포트와 이번 복기에서 추가로 찾은 메모리 관련 기업을 `메모리/메모리_기업_풀.md`와 대조함. 누락된 기업은 코드·티커 중복을 확인하고 출처와 함께 추가함. 분류·재검토 조건 변경은 이력에 누적함.
+  4. **Notion 개별 카드 Delta 반영**: 주간 단위로 **투자 가설이 유의미하게 강화·훼손되었거나 `P(1.0)`에 도달한 핵심 종목**에 한해 해당 Notion `기업·산업 노트` 페이지 상단에 3 ~ 5줄 주간 Delta 콜아웃을 추가함(`상태` 및 기존 사용자 메모 절대 보존).
 
 ### 5. Step 5 — 차주(월 ~ 금) 빅이벤트 캘린더 & 자금 배분 초안 + 저장/업로드
 - 다음 주(월 ~ 금) 글로벌·국내 핵심 거시(FOMC/CPI/PCE/고용), 실적, 정책(Sec.232/FERC/PUCT/PJM/관세청 수출/대만 월매출) 일정을 3열 표로 정리하고, **D-1 `If-Then` 플레이북 발동 예정일**을 미리 지정함.
 - 보유 7종목(`삼성전자 · SK하이닉스 · HANARO 반도체핵심공정주도주 · SOL AI반도체TOP2플러스 · CJ · 삼성물산 · HDC`) 및 5+1 섹터의 차주 액션 우선순위(`비중 확대 검토 / 보유 유지 / 경계·현금 확보`) 제시.
-- **로컬 저장**: `/Users/jeongwoo/Documents/GitHub/record to text/주간복기/(YYYYMMDD) 주간 IC 복기 · Red-Team 리포트.md`
+- **로컬 저장**: `/Users/jeongwoo/Documents/GitHub/investment-research/주간복기/(YYYYMMDD) 주간 IC 복기 · Red-Team 리포트.md`
 - **Notion 업로드**: `투자 기록` DB (`data_source_id`: `84d91373-365f-4695-9e0d-64b1cbb7ce68`, `full_width: true`)
   - `제목`: `(YYYYMMDD) [주간 IC 복기 · Red-Team] 적중률 감사 · 프리모템 · 차주 전략`
   - `유형`: `"복기"`
   - `대상`: 보유 7종목 + 당주 Red-Team 대상 섹터/종목 관계 URL 연결
   - `icon`: `"🔍"`
-- **실행 로그 누적**: `/Users/jeongwoo/Documents/GitHub/record to text/daily_briefing_log.md` 하단에 `[주간 IC 복기 · Red-Team]` 실행 결과 1줄을 추가 기록함.
+- **실행 로그 누적**: `/Users/jeongwoo/Documents/GitHub/investment-research/daily_briefing_log.md` 하단에 `[주간 IC 복기 · Red-Team]` 실행 결과 1줄을 추가 기록함.
+- **업그레이드 로드맵 리마인더**: `/Users/jeongwoo/Documents/GitHub/investment-research/UPGRADE_ROADMAP.md`에 미완료(`[ ]`) Phase가 남아 있으면 리포트 맨 끝에 **`📍 다음 업그레이드 스텝`** 1줄 리마인더를 표시함.

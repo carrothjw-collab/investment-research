@@ -5,7 +5,7 @@ export PATH="/Users/jeongwoo/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bi
 export LANG="ko_KR.UTF-8"
 export LC_ALL="ko_KR.UTF-8"
 
-WORKDIR="/Users/jeongwoo/Documents/GitHub/record to text"
+WORKDIR="$(cd "$(dirname "$0")/.." && pwd)"
 LOGDIR="${WORKDIR}/scripts/logs"
 PROMPT_FILE="${WORKDIR}/scripts/weekly_review_prompt.txt"
 TODAY="$(date +%Y%m%d)"

@@ -29,7 +29,7 @@ from typing import Any, Dict, List
 
 import fitz  # PyMuPDF
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 INDEPTH_DIR = WORKDIR / "인뎁스리포트"
 INBOX_DIR = INDEPTH_DIR / "inbox"
 PROCESSED_DIR = INDEPTH_DIR / "processed"

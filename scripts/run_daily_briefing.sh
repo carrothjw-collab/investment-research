@@ -5,8 +5,9 @@ export PATH="/Users/jeongwoo/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bi
 export LANG="ko_KR.UTF-8"
 export LC_ALL="ko_KR.UTF-8"
 
-WORKDIR="/Users/jeongwoo/Documents/GitHub/record to text"
+WORKDIR="$(cd "$(dirname "$0")/.." && pwd)"
 LOGDIR="${WORKDIR}/scripts/logs"
+DOW="$(date +%u)"  # 1=Mon ... 6=Sat, 7=Sun
 PROMPT_FILE="${WORKDIR}/scripts/daily_briefing_prompt.txt"
 TODAY="$(date +%Y%m%d)"
 LOG_FILE="${LOGDIR}/daily_briefing_${TODAY}.log"
@@ -16,6 +17,21 @@ AGY_BIN="/Users/jeongwoo/.local/bin/agy"
 mkdir -p "${LOGDIR}"
 cd "${WORKDIR}"
 source "${WORKDIR}/scripts/lib_common.sh"
+
+# 일요일(7)은 05:10 데일리 브리핑을 생략하고 09:00 주간 IC 복기·지식 증류 통합본에 집중 (수동 강제 FORCE_RUN=1)
+if [[ "${FORCE_RUN:-0}" != "1" && "${DOW}" -eq 7 ]]; then
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] [SKIP] Sunday 05:10 briefing skipped (consolidated into 09:00 weekly IC review)." >> "${LOG_FILE}"
+  clear_pending "daily_briefing"
+  mark_done "daily_briefing_${TODAY}"
+  exit 0
+fi
+
+# 토요일(6)은 미국 금요일 마감 기준 1분 초압축 Lite 브리핑 모드 사용
+MODE_LABEL="Daily 5-Sector Briefing"
+if [[ "${DOW}" -eq 6 ]]; then
+  PROMPT_FILE="${WORKDIR}/scripts/daily_briefing_saturday_lite_prompt.txt"
+  MODE_LABEL="Saturday 1-Min Global Lite Briefing"
+fi
 
 # 중복 실행 방지 락
 if ! mkdir "${LOCKDIR}" 2>/dev/null; then
@@ -38,8 +54,10 @@ if ! check_network; then
 fi
 
 {
-  echo "[STEP 0-A] Running quant snapshot collector..."
+  echo "[STEP 0-A1] Running cross-sector quant snapshot + flow collector..."
   python3 "${WORKDIR}/scripts/fetch_quant_snapshot.py" || echo "[WARN] quant snapshot failed (continuing briefing)"
+  echo "[STEP 0-A2] Running InvestBot OpenDART filings scanner..."
+  python3 "${WORKDIR}/scripts/fetch_dart_filings.py" --days 4 || echo "[WARN] dart filings scan failed (continuing briefing)"
   echo "[STEP 0-B] Scanning 인뎁스리포트/inbox/ via Hydrogen PDF extractor..."
   python3 "${WORKDIR}/scripts/extract_indepth_pdf.py" --scan-inbox || echo "[WARN] Hydrogen inbox scan failed (continuing briefing)"
   log_active_agy_account
@@ -47,7 +65,7 @@ fi
 
 {
   echo "============================================================"
-  echo "[START] $(date '+%Y-%m-%d %H:%M:%S %Z') - Daily 5-Sector Briefing"
+  echo "[START] $(date '+%Y-%m-%d %H:%M:%S %Z') - ${MODE_LABEL}"
   echo "============================================================"
 } >> "${LOG_FILE}"
 

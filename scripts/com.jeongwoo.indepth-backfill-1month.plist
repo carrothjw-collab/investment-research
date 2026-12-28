@@ -9,17 +9,17 @@
     <array>
         <string>/bin/zsh</string>
         <string>-c</string>
-        <string>python3 "/Users/jeongwoo/Documents/GitHub/record to text/scripts/run_indepth_backfill_batch.py" --effort medium --timeout 900 --retry-failed</string>
+        <string>python3 "/Users/jeongwoo/Documents/GitHub/investment-research/scripts/run_indepth_backfill_batch.py" --effort medium --timeout 900 --retry-failed</string>
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research</string>
 
     <key>StandardOutPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/backfill_launchd_stdout.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/backfill_launchd_stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/backfill_launchd_stderr.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/backfill_launchd_stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 DEFAULT_PRINTER = "Brother_DCP_T720DW"
 ARCHIVE_DIR = WORKDIR / "scripts" / "logs" / "print_archive"

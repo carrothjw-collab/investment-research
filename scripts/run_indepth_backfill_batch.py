@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 INDEPTH_DIR = WORKDIR / "인뎁스리포트"
 QUEUE_FILE = INDEPTH_DIR / "backfill_1month_queue.json"
 PROGRESS_FILE = INDEPTH_DIR / "backfill_progress.json"

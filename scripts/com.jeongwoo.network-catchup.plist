@@ -8,11 +8,11 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
-        <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/run_network_catchup.sh</string>
+        <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/run_network_catchup.sh</string>
     </array>
 
     <key>WorkingDirectory</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research</string>
 
     <key>WatchPaths</key>
     <array>
@@ -28,10 +28,10 @@
     <integer>15</integer>
 
     <key>StandardOutPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/network_catchup_stdout.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/network_catchup_stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Users/jeongwoo/Documents/GitHub/record to text/scripts/logs/network_catchup_stderr.log</string>
+    <string>/Users/jeongwoo/Documents/GitHub/investment-research/scripts/logs/network_catchup_stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>

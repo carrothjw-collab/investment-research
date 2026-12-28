@@ -1,13 +1,13 @@
 [와이즈리포트 신규 인뎁스 산업 리포트 자동 실행 지침 — 하위 모델(작업자) 작성 → 상위 모델(검토자) 시각 검수·반려 루프 → Notion `인뎁스` DB 업로드]
 
-`/Users/jeongwoo/Documents/GitHub/record to text/AGENTS.md` 규칙을 100% 준수하여, 방금 와이즈리포트에서 감지되어 `scripts/extract_indepth_pdf.py --scan-inbox`로 1차 추출된 신규 산업 인뎁스 리포트를 **하위 모델(작업자) → 상위 모델(검토자) 반려·재작업 루프**를 거쳐 완결 처리할 것.
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md` 규칙을 100% 준수하여, 방금 와이즈리포트에서 감지되어 `scripts/extract_indepth_pdf.py --scan-inbox`로 1차 추출된 신규 산업 인뎁스 리포트를 **하위 모델(작업자) → 상위 모델(검토자) 반려·재작업 루프**를 거쳐 완결 처리할 것.
 
 ---
 
 ### 1. 입력 큐 확인
 - 아래 두 파일을 먼저 읽어 처리할 리포트 목록·메타 정보(`investbot_sector`, `notion_target_url`, `broker`, `report_date`) 및 추출된 텍스트/이미지 경로를 확인함:
-  1. `/Users/jeongwoo/Documents/GitHub/record to text/인뎁스리포트/wisereport_pending_meta.json`
-  2. `/Users/jeongwoo/Documents/GitHub/record to text/인뎁스리포트/latest_hydrogen_queue.json`
+  1. `/Users/jeongwoo/Documents/GitHub/investment-research/인뎁스리포트/wisereport_pending_meta.json`
+  2. `/Users/jeongwoo/Documents/GitHub/investment-research/인뎁스리포트/latest_hydrogen_queue.json`
 - 처리할 항목이 없으면 아무 작업도 하지 않고 즉시 종료함.
 
 ---
@@ -53,4 +53,4 @@
    - **`대상`**: `notion_target_url` 및 관련 보유·관찰 기업 URL 연결(있는 경우).
    - Notion 본문 내 `$` 기호는 모두 `\$`로 이스케이프하고, 네이티브 `<callout>` 및 `<image source="file-upload://...">도표 번호 · 핵심 해석 1줄 (출처)</image>` 태그를 사용하되 **반드시 해당 내용을 설명하는 섹션·표 바로 아래에 인라인 배치함** *(문서 하단 일괄 배치 절대 금지)*.
 3. `notion-fetch`로 업로드 결과를 1회 리드백해 `has_strike=False`, `has_equation=False`, 업로드한 이미지 수 일치 및 **이미지 인라인 배치 여부**를 확인함.
-4. `/Users/jeongwoo/Documents/GitHub/record to text/daily_briefing_log.md` 맨 아래에 `[와이즈리포트 인뎁스 자동처리]` 결과(반려/재작업 횟수 포함) 1줄을 누적 기록함.
+4. `/Users/jeongwoo/Documents/GitHub/investment-research/daily_briefing_log.md` 맨 아래에 `[와이즈리포트 인뎁스 자동처리]` 결과(반려/재작업 횟수 포함) 1줄을 누적 기록함.

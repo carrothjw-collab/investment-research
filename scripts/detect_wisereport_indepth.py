@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional
 
 import fitz  # PyMuPDF
 
-WORKDIR = Path("/Users/jeongwoo/Documents/GitHub/record to text")
+WORKDIR = Path(__file__).resolve().parents[1]
 CONFIG_PATH = WORKDIR / "scripts" / "wisereport_indepth_config.json"
 INDEPTH_DIR = WORKDIR / "인뎁스리포트"
 INBOX_DIR = INDEPTH_DIR / "inbox"
