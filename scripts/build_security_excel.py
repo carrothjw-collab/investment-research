@@ -25,7 +25,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 SEC_DIR = Path("/Users/jeongwoo/.gemini/antigravity-cli/brain/73f31969-272b-436b-a4d7-7bd764ad3827/scratch/security")
-OUT_PATH = Path(__file__).resolve().parents[1] / "보안/보안_시나리오_손익비_시뮬레이터.xlsx"
+OUT_PATH = Path(__file__).resolve().parents[1] / "섹터분석/보안/보안_시나리오_손익비_시뮬레이터.xlsx"
 
 model = json.loads((SEC_DIR / "cio_security_final_model.json").read_text(encoding="utf-8"))
 us_univ = json.loads((SEC_DIR / "us_security_universe.json").read_text(encoding="utf-8"))

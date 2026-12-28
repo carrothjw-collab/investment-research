@@ -32,7 +32,7 @@ REGISTRY_JSON = WORKDIR / "universe_registry.json"
 # (rel_path, sheet_name, r_start, r_end, match_col, price_col, header_cell, banner_row, date_cell, fx_tnx_row)
 TARGETS: List[Dict[str, Any]] = [
     {
-        "path": "메모리/메모리_시나리오_손익비_시뮬레이터.xlsx",
+        "path": "섹터분석/메모리/메모리_시나리오_손익비_시뮬레이터.xlsx",
         "sheet": "메모리_시뮬레이터",
         "rows": (8, 36),
         "match_col": 4,
@@ -43,7 +43,7 @@ TARGETS: List[Dict[str, Any]] = [
         "fx_tnx": ("I5", "J5"),
     },
     {
-        "path": "PCB/PCB_시나리오_손익비_시뮬레이터.xlsx",
+        "path": "섹터분석/PCB/PCB_시나리오_손익비_시뮬레이터.xlsx",
         "sheet": "PCB_핵심시뮬레이터",
         "rows": (8, 20),
         "match_col": 3,
@@ -54,7 +54,7 @@ TARGETS: List[Dict[str, Any]] = [
         "fx_tnx": None,
     },
     {
-        "path": "보안/보안_시나리오_손익비_시뮬레이터.xlsx",
+        "path": "섹터분석/보안/보안_시나리오_손익비_시뮬레이터.xlsx",
         "sheet": "보안_핵심시뮬레이터",
         "rows": (8, 24),
         "match_col": 4,
@@ -65,7 +65,7 @@ TARGETS: List[Dict[str, Any]] = [
         "fx_tnx": ("I5", "J5"),
     },
     {
-        "path": "전력기기/전력기기_시나리오_손익비_시뮬레이터.xlsx",
+        "path": "섹터분석/전력기기/전력기기_시나리오_손익비_시뮬레이터.xlsx",
         "sheet": "전력기기_시뮬레이터",
         "rows": (9, 16),
         "match_col": 2,

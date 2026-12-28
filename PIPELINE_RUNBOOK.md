@@ -75,7 +75,7 @@ macOS `~/Library/LaunchAgents/`에 4개의 에이전트가 등록되어 로컬 �
 
 ### B. 데일리 5+1 브리핑 & 종합 코멘트 업로드 SOP (`scripts/daily_briefing_prompt.txt`)
 1. `fetch_quant_snapshot.py` 결과(`scripts/logs/quant_snapshot_latest.md`)와 `인뎁스리포트/` 신규 추출본 확인.
-2. 변동이 있는 5+1 섹터만 로컬 폴더(`메모리/`, `지주사/`, `PCB/`, `전력기기/`, `보안/`, `신규주도섹터/`)에 저장하고, 각각 **`섹터 브리핑` DB**(`43821589-12fb-8180-b652-000b2c7fea53`)에 업로드(`date:기준일:start`, `섹터`, `대상`, `한 줄 요약`)하여 Notion URL 확보.
+2. 변동이 있는 5+1 섹터만 `섹터분석/` 하위 폴더(`섹터분석/메모리/`, `섹터분석/지주사/`, `섹터분석/PCB/`, `섹터분석/전력기기/`, `섹터분석/보안/`, `섹터분석/신규주도섹터/`)에 저장하고, 각각 **`섹터 브리핑` DB**(`43821589-12fb-8180-b652-000b2c7fea53`)에 업로드(`date:기준일:start`, `섹터`, `대상`, `한 줄 요약`)하여 Notion URL 확보.
 3. 네온(CIO) & 글로벌 3대 데스크 종합 코멘트를 `종합코멘트/(YYYYMMDD) CIO · 글로벌 3대 데스크 종합 코멘트.md`에 저장하고 **`투자 기록` DB**(`84d91373-365f-4695-9e0d-64b1cbb7ce68`, `유형: "리포트"`)에 딱 1개 페이지로 업로드.
 4. `종합코멘트` 본문의 **`⚡ 1분 출근길 5줄 요약`** 바로 아래에 **`📌 5+1 섹터별 헬륨 상세 리포트 바로가기`** 콜아웃을 두고 당일 `섹터 브리핑` 페이지 `<mention url="https://app.notion.com/p/...">` 링크를 삽입함.
 5. `daily_briefing_log.md` 하단에 실행 결과 1줄 누적 기록.
@@ -101,7 +101,7 @@ macOS `~/Library/LaunchAgents/`에 4개의 에이전트가 등록되어 로컬 �
    - `scripts/indepth_auto_prompt.txt`, `scripts/daily_briefing_prompt.txt`, `AGENTS.md` 최신 규칙 반영 완료.
 5. **`.txt` 정리 전용 폴더 신설 및 5+1 섹터 재편 (`ESS → 지주사`, 2026-12-24)**
    - 워크스페이스 루트에 `텍스트정리/` 폴더를 신설해 기존 `.txt` 원본 2건과 해당 `정리.md` 2건을 함께 이관하고 `AGENTS.md` 기본 경로 규칙에 반영함.
-   - `지주사/` 폴더를 신설해 12/24 지주사 시나리오별 손익비 투자 리포트를 Day-0 기준선으로 이관하고, 과거 `ESS/` 폴더는 아카이브로 보존함.
+   - `지주사/` 폴더를 신설해 12/24 지주사 시나리오별 손익비 투자 리포트를 Day-0 기준선으로 이관하고, 과거 `ESS/` 폴더는 아카이브로 보존함. *(2026-12-28: `섹터분석/` 통합 폴더로 7개 섹터 폴더 전체 이관 완료)*
    - 데일리 브리핑 프롬프트(`daily_briefing_prompt.txt`), 자동 인쇄(`print_daily_briefing.py`), 정량 스냅샷(`fetch_quant_snapshot.py` — CJ·삼성물산·한솔홀딩스·HDC·두산·F&F홀딩스·삼성화재 편입 / BE·삼성SDI 제외), 주간 복기(`weekly_review_prompt.txt`, `주간복기/README.md`), 와이즈리포트 인뎁스 감시(`wisereport_indepth_config.json`, `indepth_auto_prompt.txt`), `RESEARCH_SOURCES.md`, `thesis_tracker.md`, `quant_dashboard.md`, Notion `섹터 브리핑`·`인뎁스` DB `섹터` 옵션을 `지주사` 중심으로 일괄 전환함.
 6. **섹터 분석 플레이북 가치투자자 관점 전면 보강 & 인쇄 스크립트 상대 경로 보정 (`2026-12-27`)**
    - `.agents/skills/sector-risk-reward-playbook/references/value_investing_framework.md`를 신설하고 `SKILL.md`에 통합해, 향후 모든 섹터 분석에서 **사업의 내용(수익 방정식·반복성·협상력·3 ~ 5년 동인)·타사 대비 차별성/경제적 해자(원천·방향성·이기는 영역 vs 지는 영역)·7대 가치투자 아이디어 유형 부합/미부합(오인 경계·불성립) 판정 및 가치투자 아이디어(시장의 오해·정상화 수익력·안전마진·시간의 편·수익 원천 분해)** 비중을 대폭 강화하고, 본문 재무는 **5대 재무 위험 체크포인트(`🟢/🟡/🔴`)** 중심으로 재설계함(세부 회계 검산은 팩트체크 리포트·엑셀 Sheet 7 전담).

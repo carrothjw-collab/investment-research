@@ -73,7 +73,7 @@ def collect_research_os_files() -> dict[str, Path]:
         ("dart_filings_latest.json", WORKDIR / "scripts" / "logs" / "dart_filings_latest.json"),
     ]
     for sector in ("메모리", "전력기기", "지주사", "PCB", "보안"):
-        p = WORKDIR / sector / f"00_{sector}_섹터_지식교과서.md"
+        p = WORKDIR / "섹터분석" / sector / f"00_{sector}_섹터_지식교과서.md"
         if p.is_file():
             candidates.append((f"bibles/{sector}.md", p))
     for rel, path in candidates:
