@@ -1,0 +1,40 @@
+{
+  "code": "HUBB",
+  "pref_code": null,
+  "name": "Hubbell",
+  "display_name": "Hubbell (HUBB)",
+  "sector": "전력기기",
+  "sub_sector": "2-2_배전DC",
+  "doc_type": "심층 정본",
+  "tier_4group": "2군 명품 가격대기",
+  "moat_grade": "A- 유지",
+  "thesis_archetypes": [
+    "①복리해자",
+    "②증설신제품",
+    "⑥주주환원"
+  ],
+  "financial_risk": "🟡 주의",
+  "circle_of_competence": "Yes",
+  "version": "v1.0 정본",
+  "latest_date": "2026-12-28",
+  "anchor_date": "2026-12-28",
+  "analysis_price": 444.82,
+  "pref_analysis_price": null,
+  "bear": 338.25,
+  "base": 495.79,
+  "bull": 582.8,
+  "div_yield": 0.0137,
+  "report_file": "Hubbell 심층 기업분석 리포트.md",
+  "factcheck_file": "Hubbell 원문 대조 및 팩트체크.md",
+  "notion_page_url": "https://app.notion.com/p/4442158912fb8131a8dfe08dfcee653f",
+  "notion_note_url": "https://app.notion.com/p/3f82158912fb8014b467fc50655c3eee",
+  "delta_status": {
+    "round": "v1.0",
+    "new": 0,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.0 기준선 (🟢0 / 🟡0 / 🔴0)"
+  },
+  "ingested_notion_ids": [],
+  "one_line_conclusion": "보유 6종목 대비 r=+0.168·Vol 29.1%·MDD -32.6% 유일 진성 분산 복리주 vs NSI $3.0B 인수 후 부채 ~3x·이자 +326%·미국 92.6% 편중 — 현가 TSR +6.1%·R/R 0.48배 대기, ≤$417.02(RT $399) 분할 진입"
+}

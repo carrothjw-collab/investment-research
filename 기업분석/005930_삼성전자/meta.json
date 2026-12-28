@@ -26,10 +26,10 @@
   "notion_note_url": "https://app.notion.com/p/3f72158912fb81679ee1ccfe393157e6",
   "delta_status": {
     "round": "v1.1",
-    "new": 2,
+    "new": 0,
     "mod": 0,
     "warn": 0,
-    "summary": "v1.1 (12/28 · 🟢2 / 🟡0 / 🔴0 · 투자기록 2건)"
+    "summary": "v1.1 정본 통합 (🟢0 / 🟡0 / 🔴0 · 투자기록 8건 반영)"
   },
   "ingested_notion_ids": [
     "43821589-12fb-81da-80c6-dd6b44ca3bf7",

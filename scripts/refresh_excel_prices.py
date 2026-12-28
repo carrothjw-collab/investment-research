@@ -67,7 +67,7 @@ TARGETS: List[Dict[str, Any]] = [
     {
         "path": "섹터분석/전력기기/전력기기_시나리오_손익비_시뮬레이터.xlsx",
         "sheet": "전력기기_시뮬레이터",
-        "rows": (9, 16),
+        "rows": (9, 24),
         "match_col": 2,
         "price_col": 4,
         "header_cell": None,

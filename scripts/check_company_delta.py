@@ -61,8 +61,10 @@ def main() -> int:
         if tight_tilde:
             errors.append(f"[{name}] ~ 앞뒤 공백 누락 {len(tight_tilde)}건: {tight_tilde[:5]}")
 
-        if "6.4 ✍️ 내 투자 생각" not in text:
-            errors.append(f"[{name}] 영구 보존 구역(6.4 내 투자 생각 저널) 누락")
+        has_legacy_journal = "6.4 ✍️ 내 투자 생각" in text
+        has_canonical_sources = "## 7." in text and "참고한 주요 공시 및 자료" in text
+        if not (has_legacy_journal or has_canonical_sources):
+            errors.append(f"[{name}] 영구 보존/출처 구역(6.4 내 투자 생각 또는 7장 참고한 주요 공시 및 자료) 누락")
 
         ingested = meta.get("ingested_notion_ids")
         if not isinstance(ingested, list):

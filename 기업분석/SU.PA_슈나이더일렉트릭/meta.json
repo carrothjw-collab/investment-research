@@ -1,0 +1,40 @@
+{
+  "code": "SU.PA",
+  "pref_code": null,
+  "name": "슈나이더일렉트릭",
+  "display_name": "슈나이더 일렉트릭 (SU.PA)",
+  "sector": "전력기기",
+  "sub_sector": "2-2_배전DC",
+  "doc_type": "심층 정본",
+  "tier_4group": "2군 명품 가격대기",
+  "moat_grade": "A- 유지",
+  "thesis_archetypes": [
+    "①복리해자",
+    "②증설신제품",
+    "⑦특수상황"
+  ],
+  "financial_risk": "🟡 주의",
+  "circle_of_competence": "Yes",
+  "version": "v1.0 정본",
+  "latest_date": "2026-12-28",
+  "anchor_date": "2026-12-27",
+  "analysis_price": 235.65,
+  "pref_analysis_price": null,
+  "bear": 165.0,
+  "base": 297.12,
+  "bull": 392.0,
+  "div_yield": 0.0178,
+  "report_file": "슈나이더 일렉트릭 심층 기업분석 리포트.md",
+  "factcheck_file": "슈나이더 일렉트릭 원문 대조 및 팩트체크.md",
+  "notion_page_url": "https://app.notion.com/p/4442158912fb81b9987de3a65245a975",
+  "notion_note_url": "https://app.notion.com/p/3f82158912fb8014b467fc50655c3eee",
+  "delta_status": {
+    "round": "v1.0",
+    "new": 0,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.0 기준선 (🟢0 / 🟡0 / 🔴0)"
+  },
+  "ingested_notion_ids": [],
+  "one_line_conclusion": "글로벌 배전/SW 1위·저변동(32.8%)·P(1.0) €231.06 최근접(+2.0%) vs PTC €211억 고점 차입 인수(€60억 유증·영업권 약 €500억) — 현가 R/R 0.87배 대기, ≤€231.06(RT €219.8) 반도체 교체 편입"
+}

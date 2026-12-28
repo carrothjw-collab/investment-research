@@ -1,0 +1,39 @@
+{
+  "code": "PRY.MI",
+  "pref_code": null,
+  "name": "Prysmian",
+  "display_name": "Prysmian (PRY.MI)",
+  "sector": "전력기기",
+  "sub_sector": "2-5_초고압케이블",
+  "doc_type": "심층 정본",
+  "tier_4group": "2군 명품 가격대기",
+  "moat_grade": "A 유지",
+  "thesis_archetypes": [
+    "①복리해자",
+    "②증설신제품"
+  ],
+  "financial_risk": "🟡 주의",
+  "circle_of_competence": "Yes",
+  "version": "v1.0 정본",
+  "latest_date": "2026-12-28",
+  "anchor_date": "2026-12-28",
+  "analysis_price": 105.65,
+  "pref_analysis_price": null,
+  "bear": 74.83,
+  "base": 128.95,
+  "bull": 161.61,
+  "div_yield": 0.0085,
+  "report_file": "Prysmian 심층 기업분석 리포트.md",
+  "factcheck_file": "Prysmian 원문 대조 및 팩트체크.md",
+  "notion_page_url": "https://app.notion.com/p/4442158912fb81078ea1c82991e3b45a",
+  "notion_note_url": "https://app.notion.com/p/3f82158912fb8014b467fc50655c3eee",
+  "delta_status": {
+    "round": "v1.0",
+    "new": 0,
+    "mod": 0,
+    "warn": 0,
+    "summary": "v1.0 기준선 (🟢0 / 🟡0 / 🔴0)"
+  },
+  "ingested_notion_ids": [],
+  "one_line_conclusion": "전용 CLV 8척 물리적 해자 A·2028 목표 2년 조기 달성 vs 하이브리드 포함 실질 NFD €5.3B(전액 부채 시 Base €126.61)·Western Link 전과 — 현가 EV +12.9%·R/R 0.76배 대기, ≤€101.89(RT €96.1) 분할"
+}
