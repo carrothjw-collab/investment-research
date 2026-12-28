@@ -54,3 +54,4 @@
    - Notion 본문 내 `$` 기호는 모두 `\$`로 이스케이프하고, 네이티브 `<callout>` 및 `<image source="file-upload://...">도표 번호 · 핵심 해석 1줄 (출처)</image>` 태그를 사용하되 **반드시 해당 내용을 설명하는 섹션·표 바로 아래에 인라인 배치함** *(문서 하단 일괄 배치 절대 금지)*.
 3. `notion-fetch`로 업로드 결과를 1회 리드백해 `has_strike=False`, `has_equation=False`, 업로드한 이미지 수 일치 및 **이미지 인라인 배치 여부**를 확인함.
 4. `/Users/jeongwoo/Documents/GitHub/investment-research/daily_briefing_log.md` 맨 아래에 `[와이즈리포트 인뎁스 자동처리]` 결과(반려/재작업 횟수 포함) 1줄을 누적 기록함.
+5. **지식 복리 증류 큐 적재**: 해당 리포트에서 해당 섹터 `00_<섹터>_섹터_지식교과서.md`에 영구 기록할 만한 **구조적 사실 · 단위경제학 · 공급망 규칙 변화**가 1 ~ 2건 있으면 `/Users/jeongwoo/Documents/GitHub/investment-research/인뎁스리포트/knowledge_candidates.md` 표에 `[대기]` 상태로 1줄 추가함(매주 일요일 주간 복기 `Step 4-C`에서 검토 후 승격).

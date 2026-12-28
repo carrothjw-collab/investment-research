@@ -101,12 +101,12 @@ description: >-
 
 ### 3단계: 고정 규칙 손익비 (본문) + 확률적 의사결정 3대 엔진 (본문 직관 번역 · 엑셀 수식 전담)
 > **역할 분담 원칙**: 본문 리포트는 **고정 규칙 손익비(`20/50/30`) + 직관적 확률·실행 3줄 박스(시장 기대치 · If-Then 행동 기준 · 보유주 동조도 및 비중 구간)**만 간결하게 제시해 펀더멘털 가독성을 지키며, 아래 3대 확률 엔진의 정밀 수식(`Max Bear%` · `5팩터 기저율` · `우도비 베이지안` · `1/4 켈리` · `상관계수 히트맵 & N_eff`)은 **엑셀 시뮬레이터(`Sheet 4 ~ 6`)에서 실시간 계산**함.
-- **목표가 산정 공식 (종목 성격별 1개 공식 고정)**:
-  - **이익·성장주**: `예상 EPS × PER` (Bear=침체기 하단, Base=사이클 평균, Bull=확장기 상단)
-  - **저PBR·현금자산주**: `BPS × PBR` (Bear=과거 저점, Base=업종 중앙값, Bull=상단 리레이팅)
-  - **복합 지주사 (SOTP)**: `순자산가치(NAV) × (1 − 할인율)` (Bear=자회사 -20 ~ 30%+최악 할인율, Base=평균 할인율, Bull=할인율 축소)
-  - **보험사**: `P/EV`, `EV = BV + CSM` (세전/세후 CSM 여부 및 K-ICS 확인)
-  - **메모리·사이클 산업 (전용 보정 규칙)**: 반드시 [references/memory_sector_adaptation.md](./references/memory_sector_adaptation.md)의 **이중 앵커(`Forward BPS × 통합 P/B` + `2028E 정규화 OP/EPS × PER`) · P vs Q 사이클 필터 · 순수 소각 vs 임직원 보상 분리 · 지정학 3트랙 분리 · ETF Look-Through 중복 감사**를 적용함.
+- **목표가 산정 공식 (섹터별 세부 분야 고정 공식 의무 적용 · `universe_registry.json` 연동)**:
+  - **메모리·사이클**: [references/memory_sector_adaptation.md](./references/memory_sector_adaptation.md) (`IDM 이중 앵커` · `P vs Q` · 순수소각 · 지정학 3트랙)
+  - **전력기기·미국 전력망**: [references/power_sector_adaptation.md](./references/power_sector_adaptation.md) (잔고·B2B·`28~29E` 정상화 OPM · 건설PF SOTP · 수출 중량/단가 분해)
+  - **지주사·밸류업**: [references/holding_sector_adaptation.md](./references/holding_sector_adaptation.md) (실질 `SOTP NAV` · 별도 배당커버리지 · 보험 `P/EV+K-ICS` · **`20/50/30` 통일** · 상관 프록시 감사)
+  - **PCB·반도체 기판**: [references/pcb_sector_adaptation.md](./references/pcb_sector_adaptation.md) (글로벌 횡단 `11.94x` · 캐파 자기잠식 · `28E` 감가 BEP · 영구 CB/우선주 분모 교정)
+  - **보안·미국 안보 정책**: [references/security_sector_adaptation.md](./references/security_sector_adaptation.md) (`EV/Strict FCF[SBC차감]` · `Rule of 40` · `Type A/B` · 역상관 방패)
 - **확률 이중 체계 (중립 기준선 + 객관 기저율 사전확률 + 시장 내재확률 역산)**:
   - **① 중립 기준선 (Anchor)**: 전 종목 동일 초기값 **`Bull 20% / Base 50% / Bear 30%`** (상한: `Bull ≤ 30%`, `Base + Bear ≥ 70%`). 감정·확증 편향 차단용 공통 잣대임.
   - **② 시장 내재확률 역산 (Implied Probability)**:

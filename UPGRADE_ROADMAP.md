@@ -25,11 +25,11 @@
   - [x] `SKILL.md` · `factcheck_checklist.md`에 **Anchor-and-Bridge 4대 규율**(`±5%` 4요인 브릿지 · `±10%` 무근거 드리프트 반려권) 반영
   - [x] 실측 자동 수집 테스트 통과 (`quant 92/92`, `DART 61사/11건`, `zsh -n` / `py_compile` 통과)
 
-- [ ] **Phase 2 — 4대 섹터 전용 밸류에이션 보정 모듈 · 5대 섹터 지식교과서 · 주간 지식 복리 증류** *(Phase 1 검증 후 착수)*
-  - [ ] `power_sector_adaptation.md` · `holding_sector_adaptation.md` · `pcb_sector_adaptation.md` · `security_sector_adaptation.md`
-  - [ ] 5대 섹터 `00_<섹터>_섹터_지식교과서.md` (58편 인뎁스 + 5대 정본 증류 · Notion 허브 연결)
-  - [ ] 4대 섹터 `<섹터>_주간_팔로업_트래커.md` + 누락 피어팩 3종(`05_전력기기`, `06_지주사`, `07_보안`)
-  - [ ] `weekly_review_prompt.txt` (`Step 4-B` 전 섹터 팔로업 · `Step 4-C` 주간 지식 증류 · `Step 5-B` 차주 지정가 주문표 & 30초 복기 질문 2개)
+- [x] **Phase 2 — 4대 섹터 전용 밸류에이션 보정 모듈 · 5대 섹터 지식교과서 · 주간 지식 복리 증류** *(2026-12-28 완료)*
+  - [x] `power_sector_adaptation.md` · `holding_sector_adaptation.md` · `pcb_sector_adaptation.md` · `security_sector_adaptation.md` (`SKILL.md` 연동)
+  - [x] 5대 섹터 `00_<섹터>_섹터_지식교과서.md` (58편 인뎁스 + 5대 정본 증류 초판 `v1.0`)
+  - [x] 4대 섹터 `<섹터>_주간_팔로업_트래커.md` + 누락 피어팩 3종(`05_전력기기`, `06_지주사`, `07_보안`)
+  - [x] `weekly_review_prompt.txt` (`Step 4-B` 전 섹터 팔로업 · `Step 4-C` 주간 지식 증류 · `Step 5-B` 차주 지정가 주문표 & 30초 복기 질문 2개) + `indepth_auto_prompt.txt` (`knowledge_candidates.md` 큐)
 
 - [ ] **Phase 3 — 실전 실행 도구 & `InvestBot` FnGuide 연동 `4Q26` 어닝 5분 해부기** *(Phase 2 검증 후 착수)*
   - [ ] 섹터 정본 최상단 `1페이지 실전 주문 카드` · 영업 레버리지 3단 표 · 과거 불황 MDD 의무화
