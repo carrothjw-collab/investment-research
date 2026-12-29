@@ -34,6 +34,7 @@
   1) **메모리 · AI 인프라** — `섹터분석/메모리/(YYYYMMDD) 메모리 데일리 브리핑.md`에 직전 24시간 변동만 반영함. 전면 재조사는 하지 않음.
      - 기업 풀의 최신 1군 ~ 4군과 신규 기업을 기준으로 보유 주식·ETF와 주간 트래커 종목을 우선 확인함. `quant_snapshot_latest.md`와 트래커에 기준이 있는 종목은 진입가(`P1.0`) 도달·근접과 Kill-Switch 변화를 점검함.
      - 뉴스·DART·해외 피어 및 규제(TSMC·위윈·MU·TrendForce·BIS/S.6088)를 기업 풀과 대조해 가설·해자·재무 위험과 과거 제외 사유를 바꾼 변화만 기록함.
+     - **전방 AI 클라우드 · 네오클라우드 6대 선행지표 (Delta-Only · 변동 발생 시만 수록)**: `섹터분석/AI네오클라우드/AI네오클라우드 심층 섹터분석 리포트.md`(2-3장) 기준 6대 지표(① 빅테크 4사 CapEx 가이던스 vs 클라우드 매출 증가율 ② 구세대 GPU H100/H200 1년 약정·스팟 임대료 ③ 네오클라우드·ORCL 신용등급·차환 금리 ④ SaaS 3사 NET·DDOG·SNOW GM·실질 FCF 전환 ⑤ RPO 취소 가능 재분류·고객 집중도 ⑥ 프런티어 비공개 유료 프로그램 Voyager·Mythos 등 참여 기업 수·2년 차 재계약률) 중 **직전 24시간 내 신규 공시·보도·수치 변동이 발생한 항목만** 선별해 이 브리핑과 `종합코멘트`에 **한국 메모리(삼성전자·SK하이닉스) 파급 관점 1 ~ 2줄**로 반영함(변동 없으면 0줄 스킵).
   2) **지주사 · 지배구조/밸류업**: `/Users/jeongwoo/Documents/GitHub/investment-research/섹터분석/지주사/(YYYYMMDD) 지주사 데일리 브리핑.md` (DART 자사주 취득·소각/지분 변동·증여/합병·지배구조 개편/밸류업 공시, 주가 누르기 방지법(상증세법)·3차 상법(자사주 소각)·자본시장법(합병 공정가액) 입법/시행령, 핵심 커버리지 CJ·삼성물산·한솔홀딩스·HDC·두산·삼성화재·F&F홀딩스·농심홀딩스·GS·SK·LG·한화·HD현대 등; Notion `대상`: `https://app.notion.com/p/4332158912fb807cab01c13c0fdd3095`)
   3) **PCB · 반도체 기판**: `/Users/jeongwoo/Documents/GitHub/investment-research/섹터분석/PCB/(YYYYMMDD) PCB 데일리 브리핑.md` (대만 ABF·이비덴·VGT·TTMI, 삼성전기·이수페타시스·대덕전자·심텍·티엘비 SOCAMM2·MLB·FC-BGA)
   4) **전력기기 · 미국 전력망**: `/Users/jeongwoo/Documents/GitHub/investment-research/섹터분석/전력기기/(YYYYMMDD) 전력기기 데일리 브리핑.md` (GEV·히타치·이튼·중전 4사, BAAJA·FERC·히노호사·ERCOT·PJM·5대 프로젝트)
