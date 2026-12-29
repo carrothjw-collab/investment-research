@@ -182,8 +182,11 @@ def check_file(
     has_dart_ref = bool(re.search(r"DART|dart\.fss\.or\.kr|202\d{11}|SEC|10-Q|10-K|8-K|URD|Universal Registration|9M26|3Q26|실적\s*발표|공식\s*공시", text))
     if not short_mode and not has_dart_ref:
         errors.append("1차 공시/실적발표 근거 표기 누락")
-    if not short_mode and not dart_imgs:
-        warnings.append("1차 공시/IR 스크린샷(dart/sec/ir) 미포함")
+    if not short_mode:
+        if mode == "company" and not dart_imgs:
+            warnings.append("1차 공시/IR 스크린샷(dart/sec/ir) 미포함")
+        elif mode == "sector" and len(img_refs) < 3:
+            warnings.append(f"섹터 분석 차트/원문 도표 부족 ({len(img_refs)}장 — 최소 3장 이상 권장)")
 
     total_chars = len(text)
     nospace_chars = len(re.sub(r"\s+", "", text))

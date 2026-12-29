@@ -25,7 +25,7 @@ UNIFIED_PROBS = {"bull": 0.20, "base": 0.50, "bear": 0.30}
 
 SECTOR_META: Dict[str, Dict[str, Any]] = {
     "메모리": {
-        "anchor_report": "섹터분석/메모리/(20261227) 메모리 시나리오별 손익비 최우수 기업 투자 리포트.md",
+        "anchor_report": "섹터분석/메모리/메모리 심층 섹터분석 리포트.md",
         "pool_file": "섹터분석/메모리/메모리_기업_풀.md",
         "as_of_date": "2026-12-27",
         "price_date": "2026-12-24",
@@ -42,7 +42,7 @@ SECTOR_META: Dict[str, Dict[str, Any]] = {
         },
     },
     "전력기기": {
-        "anchor_report": "섹터분석/전력기기/(20261228) 전력기기 시나리오별 손익비 최우수 기업 투자 리포트.md",
+        "anchor_report": "섹터분석/전력기기/전력기기 심층 섹터분석 리포트.md",
         "as_of_date": "2026-12-28",
         "price_date": "2026-12-28",
         "valuation_summary": "37개사 전수 · 핵심 16개사 | 27E PER(잔고·B2B 보정) + 28~29E 정상화 OPM + PF SOTP + CABLE_EX_COPPER_EV",
@@ -55,7 +55,7 @@ SECTOR_META: Dict[str, Dict[str, Any]] = {
         },
     },
     "지주사": {
-        "anchor_report": "섹터분석/지주사/(20261224) 지주사 시나리오별 손익비 최우수 기업 투자 리포트.md",
+        "anchor_report": "섹터분석/지주사/지주사 심층 섹터분석 리포트.md",
         "as_of_date": "2026-12-24",
         "price_date": "2026-12-24",
         "valuation_summary": "실질 SOTP NAV×(1-할인율) + 별도 배당커버리지 | 보험: P/EV + K-ICS (20/50/30 통일)",
@@ -68,7 +68,7 @@ SECTOR_META: Dict[str, Dict[str, Any]] = {
         },
     },
     "PCB": {
-        "anchor_report": "섹터분석/PCB/(20261225) PCB 시나리오별 손익비 최우수 기업 투자 리포트.md",
+        "anchor_report": "섹터분석/PCB/PCB 심층 섹터분석 리포트.md",
         "as_of_date": "2026-12-25",
         "price_date": "2026-12-24",
         "valuation_summary": "글로벌 7사 11.94x 횡단 PER + 28E 증설 감가 BEP + OCF/OP·CB희석 강제 차감",
@@ -82,7 +82,7 @@ SECTOR_META: Dict[str, Dict[str, Any]] = {
         },
     },
     "보안": {
-        "anchor_report": "섹터분석/보안/(20261225) 보안 시나리오별 손익비 최우수 기업 투자 리포트.md",
+        "anchor_report": "섹터분석/보안/보안 심층 섹터분석 리포트.md",
         "as_of_date": "2026-12-25",
         "price_date": "2026-12-24",
         "valuation_summary": "미국 SaaS: EV/Strict FCF(SBC차감)+Rule of 40 | 국내: 비지배차감 정상화 PER",
