@@ -1,0 +1,38 @@
+[1개월 인뎁스 백필 단일 리포트 처리 지침 — 하위 모델(작업자) 추출·크롭 → 상위 모델(검토자) 시각 검수·반려 루프 → Notion 업로드]
+
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md` 규칙을 준수하여 `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/인뎁스리포트/backfill_current_item.json`에 지정된 **단 1편의 산업 인뎁스 리포트**를 아래 순서대로 빠짐없이, 깔끔하게 완결 처리할 것.
+
+---
+
+### 1단계: 입력 메타 확인 및 하위 모델(작업자) 위임 (`invoke_subagent`, `Model: "Gemini Helium (Medium)"`)
+- `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/인뎁스리포트/backfill_current_item.json`을 읽어 `date`, `broker`, `title`, `investbot_sector`, `notion_target_url`, `full_path`, `manifest_file`, `text_file`, `slug`를 확인함.
+- 현재 상위 에이전트(당신)는 **검토자(Reviewer)** 역할을 맡고, 1차 추출·도표 크롭·초안 작성은 **`invoke_subagent`**로 **하위 모델(`Model: "Gemini Helium (Medium)"`, `TypeName: "self"`, `Role: "헬륨 인뎁스 작업자"`)**에게 위임함.
+- 하위 모델(작업자) 작업 규칙:
+  1. `text_file`(`extracted_text.md`) 전체를 분석해 핵심 수치·밸류체인·커버리지·리스크를 정리함.
+  2. 원문 PDF(`full_path`)에서 **핵심 도표·구조도·차트 3 ~ 5장**을 선별해 `PyMuPDF(fitz)`로 180 DPI PNG(`리서치/인뎁스리포트/assets/<slug>/clean_charts/`)로 저장함. *(Matplotlib 등 차트 자체 생성 절대 금지)*
+  3. **도표 크롭 절대 원칙**: 반드시 **1개 도표(`Fig. N` / `표 N`) 단위**로 제목부터 X축·범례·`Source/Note` 하단 여백까지 100% 포함되도록 크롭하며, 페이지 높이 50% 등 임의 분할로 차트 중간을 자르는 행위를 금지함.
+  4. **도표 인라인 배치 원칙 (하단 일괄 몰아넣기 금지)**: 모든 그림은 문서 하단에 몰아두지 말고, 해당 수치·논지를 설명하는 소제목·문단·표 바로 아래에 적재적소로 인라인 배치함.
+  5. `python3 scripts/indepth/extract_indepth_pdf.py --check-crops "리서치/인뎁스리포트/assets/<slug>/clean_charts"` 실행으로 가장자리 잘림이 없음을 확인한 뒤, 로컬 초안(`리서치/인뎁스리포트/(<YYYYMMDD>) [네온 정리 · <investbot_sector>] <간결한 핵심 제목> (<broker>).md`)과 **각 이미지의 삽입 섹션 매핑 목록**을 검토자에게 제출함.
+
+---
+
+### 2단계: 🔍 상위 모델(검토자) 시각 검수 및 **반려(REJECT) · 재작업 루프** (최대 3회)
+- 검토자(당신)는 하위 모델이 제출한 **모든 PNG 파일을 `read_file`로 직접 시각 검수**함.
+- **반려 기준 (1건이라도 해당 시 업로드 금지 → 즉시 `send_message`로 하위 모델에 반려 및 재작업 지시)**:
+  1. **도표 잘림**: 막대·선·X축/Y축 숫자·범례·제목(`Fig. N`)·출처(`Source/Note`) 중 어느 하나라도 잘리거나 인접 차트가 반만 걸린 경우
+  2. **가독성 불량**: 해상도 저하·글자 뭉개짐·헤더/워터마크/무관 배너 잔존, 또는 `--check-crops` `REJECT_CLIPPED` 발생 시
+  3. **본문/서식/팩트 오류**: `-음슴체`·`~` 앞뒤 공백·`$` 이스케이프 위반 또는 도표와 본문 수치 불일치
+  4. **이미지 하단 몰아넣기 / 오배치**: 그림이 문서 하단에 일괄 배치되었거나, 설명 문단·표와 무관한 위치에 들어간 경우
+- 모든 도표와 초안이 시각 검수를 100% 통과(`APPROVE`)한 뒤에만 3단계로 진행함.
+
+---
+
+### 3단계: 📤 Notion `투자 기록` DB 업로드 (원문 도표 첨부 → InvestBot 리서치앱 `산업` 탭 자동 연동)
+1. 검수 승인된 원문 도표 PNG(3 ~ 5장)를 각각 `notion-create-file-upload`로 준비하고, 반환된 `upload_url`에 Python `requests.post`로 업로드해 `file-upload://...` 소스를 확보함.
+2. **Notion `투자 기록` DB** (`data_source_id`: `84d91373-365f-4695-9e0d-64b1cbb7ce68`, `allow_async: false`, `full_width: true`)에 1개 페이지를 생성함 *(Notion `기업·산업 노트`에는 절대 새 페이지를 만들지 않음)*:
+   - **`유형`**: 반드시 **`"공부"`**
+   - **`제목`**: `(<YYYYMMDD>) [인뎁스 · <investbot_sector>] <리포트 핵심 제목> (<broker>)`
+   - **`대상`**: `notion_target_url`이 비어있지 않으면 배열에 포함(비어있으면 `대상` 생략).
+   - Notion 본문 내 모든 `$` 기호는 반드시 `\$`로 이스케이프하고, 네이티브 `<callout>`과 `<image source="file-upload://...">도표 번호 · 핵심 해석 1줄 (출처)</image>` 블록을 **해당 내용을 설명하는 본문·표 바로 아래에 인라인 배치함** *(하단 일괄 배치 금지)*.
+3. 업로드 성공 직후 마지막 출력 줄에 반드시 아래 형식으로 URL을 1줄 출력하고 종료함:
+   `NOTION_PAGE_URL=<생성된 Notion 페이지 URL>`

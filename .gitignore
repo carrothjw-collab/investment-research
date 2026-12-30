@@ -13,15 +13,14 @@ __pycache__/
 
 # Large runtime logs, print archives & raw binary caches
 scripts/logs/
-인뎁스리포트/assets/
-인뎁스리포트/inbox/
-인뎁스리포트/backfill_*.json
-인뎁스리포트/batch_*.json
-인뎁스리포트/wisereport_pending_meta.json
-인뎁스리포트/wisereport_seen.json
-Research Report/Recorde/
+리서치/인뎁스리포트/assets/
+리서치/인뎁스리포트/inbox/
+리서치/인뎁스리포트/backfill_*.json
+리서치/인뎁스리포트/batch_*.json
+리서치/인뎁스리포트/wisereport_pending_meta.json
+리서치/인뎁스리포트/wisereport_seen.json
 investment-research/
-charts/
+아카이브/202612_초기리포트/charts/
 
 # Raw audio/video & generated print PDFs (keep .md and .xlsx source files)
 *.pdf

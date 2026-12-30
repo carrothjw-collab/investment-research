@@ -1,0 +1,57 @@
+[와이즈리포트 신규 인뎁스 산업 리포트 자동 실행 지침 — 하위 모델(작업자) 작성 → 상위 모델(검토자) 시각 검수·반려 루프 → Notion `인뎁스` DB 업로드]
+
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md` 규칙을 100% 준수하여, 방금 와이즈리포트에서 감지되어 `scripts/indepth/extract_indepth_pdf.py --scan-inbox`로 1차 추출된 신규 산업 인뎁스 리포트를 **하위 모델(작업자) → 상위 모델(검토자) 반려·재작업 루프**를 거쳐 완결 처리할 것.
+
+---
+
+### 1. 입력 큐 확인
+- 아래 두 파일을 먼저 읽어 처리할 리포트 목록·메타 정보(`investbot_sector`, `notion_target_url`, `broker`, `report_date`) 및 추출된 텍스트/이미지 경로를 확인함:
+  1. `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/인뎁스리포트/wisereport_pending_meta.json`
+  2. `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/인뎁스리포트/latest_hydrogen_queue.json`
+- 처리할 항목이 없으면 아무 작업도 하지 않고 즉시 종료함.
+
+---
+
+### 2. 🧪 1단계 — 하위 모델(작업자) 위임 (`invoke_subagent`, `Model: "Gemini Helium (High)"`)
+- 현재 상위 에이전트(당신)는 **검토자(Reviewer · 네온 CIO)** 역할을 맡고, 실제 추출·크롭·초안 작성은 반드시 **`invoke_subagent`**로 **하위 모델(`Model: "Gemini Helium (High)"`, `TypeName: "self"`, `Role: "헬륨 인뎁스 작업자"`)**에게 위임함.
+- 하위 모델(작업자)에게 전달할 필수 지침:
+  1. `extracted_text.md` 전체 목차와 핵심 본문(Summary · 산업 구조 변화 · 밸류체인 · 커버리지 기업 실적/목표가/밸류에이션 · 리스크)을 빠짐없이 정리함.
+  2. 원문 PDF(`리서치/인뎁스리포트/processed/<파일명>`)에서 **가장 정보 밀도가 높은 핵심 도표·구조도·차트 4 ~ 7종**을 선별해 `PyMuPDF(fitz)`로 180 DPI PNG(`리서치/인뎁스리포트/assets/<slug>/clean_charts/`)로 저장함. *(Matplotlib 등 차트 자체 생성 절대 금지)*
+  3. **도표 크롭 절대 원칙 (잘림 원천 차단)**:
+     - 반드시 **개별 도표(`Fig. N` / `표 N` / `Chart N`) 1개 단위**의 온전한 바운딩 박스로 크롭함.
+     - 제목(`Fig. N`) 상단 여백부터 그래프 막대·선·Y축·X축 라벨·범례·`Source/Note` 하단 여백까지 **100% 포함**되도록 여유 여백(상하좌우 최소 12 ~ 18pt)을 둠.
+     - **페이지 높이 50% 기계적 분할 절대 금지**: 한 페이지에 `Fig. 1`, `Fig. 2`가 세로로 배치된 경우, 두 도표 사이의 여백/Source 경계 좌표를 텍스트·드로잉 블록(`page.get_text("blocks")` / `page.get_drawings()`)으로 정확히 계산해 각각 단독 크롭하거나, 분리가 모호하면 두 도표 전체가 온전히 담긴 1장으로 유지함.
+  4. **도표 인라인 배치 원칙 (하단 일괄 몰아넣기 절대 금지)**:
+     - 모든 `<image>` / Markdown 이미지는 문서 맨 아래에 모아 두지 말고, **반드시 해당 도표의 수치·논지를 설명하는 소제목·문단·요약 표 바로 아래에 적재적소로 인라인 배치**함.
+     - 본문에서 `아래 도표와 같이` 등으로 연결하고, 이미지 캡션에는 `도표 번호 · 핵심 해석 1줄 · 출처`를 명시함.
+  5. 크롭 완료 후 반드시 `python3 scripts/indepth/extract_indepth_pdf.py --check-crops "리서치/인뎁스리포트/assets/<slug>/clean_charts"`를 실행해 `CLIPPED` 경고가 0건임을 확인하고, 로컬 초안(`리서치/인뎁스리포트/(YYYYMMDD) [네온 정리] <리포트명> (<증권사>).md`)과 **각 이미지가 삽입될 섹션 매핑 목록**을 검토자에게 보고함.
+
+---
+
+### 3. 🔍 2단계 — 상위 모델(검토자) 시각 검수 및 **반려(REJECT) · 재작업 루프** (최대 3회)
+- 검토자(당신)는 하위 모델이 제출한 **모든 PNG 파일을 `read_file`로 직접 시각 검수**하고 초안 본문을 대조함.
+- **반려 기준 (아래 항목 중 1건이라도 해당 시 업로드 절대 금지 → 즉시 `send_message`로 하위 모델에게 반려 및 재작업 지시)**:
+  1. **[반려 1 · 도표 잘림]**: 그래프 막대·선·데이터 라벨·X축/Y축 숫자·범례·제목(`Fig. N`)·출처(`Source/Note`) 중 어느 하나라도 경계에서 잘리거나, 인접한 다른 차트(`Fig. 2` 등)의 절반이 어정쩡하게 걸려 잘린 경우
+  2. **[반려 2 · 가독성 불량]**: 해상도 저하·글자 뭉개짐·과도한 빈 여백·헤더/워터마크/무관 배너 잔존, 또는 `--check-crops`에서 `REJECT_CLIPPED`가 뜬 경우
+  3. **[반려 3 · 팩트·서식 오류]**: 본문 수치와 도표 불일치, `-음슴체`·`~` 앞뒤 공백·`$` 이스케이프 미준수, 핵심 수치 누락
+  4. **[반려 4 · 이미지 하단 몰아넣기 / 오배치]**: 그림들이 문서 하단에 일괄 배치되어 있거나, 해당 도표를 설명하는 본문·표와 동떨어진 위치에 삽입된 경우
+- **반려 지시 형식 (`send_message`)**:
+  - `[반려] <파일명>`: 어떤 방향(상/하/좌/우)의 어떤 요소(X축/범례/하단 Fig. 2 등)가 잘렸는지 구체적으로 적시하고, 좌표 확장 또는 단독 재크롭 후 `read_file`·`--check-crops` 재검증 결과를 다시 보고하도록 지시함.
+- **모든 도표와 초안이 시각 검수를 100% 통과(`APPROVE`)한 경우에만** 다음 3단계(Notion 업로드)로 진행함.
+
+---
+
+### 4. 📤 3단계 — Notion `인뎁스` DB 업로드 (원문 도표 첨부)
+- **Notion MCP 폴백 규칙 (`notion` → `notion-local`)**: 우선 **`notion` MCP**(`notion-create-file-upload`, `notion-create-pages`, `notion-fetch`)를 사용함. 만약 `notion` MCP가 미연결·인증 실패 상태라면 업로드를 보류하지 말고 즉시 **`notion-local` MCP**(`API-post-page`, `API-patch-block-children`, `API-retrieve-a-page` 등 — 이미지는 필요 시 Notion File Upload REST API 병행)로 폴백해 `인뎁스` DB(`43821589-12fb-816e-83b6-000b3c017736`)에 업로드함.
+1. 최종 승인된 원문 도표 PNG(4 ~ 7장)를 각각 `notion-create-file-upload`로 준비하고, 반환된 `upload_url`에 Python `requests.post`로 업로드해 `file-upload://...` 소스를 확보함.
+2. **Notion `인뎁스` DB** (`data_source_id`: `43821589-12fb-816e-83b6-000b3c017736`, `allow_async: false`, `full_width: true`)에 1개 카드로 업로드함 *(Notion `투자 기록`이나 `기업·산업 노트`에는 별도 페이지를 만들지 않음)*:
+   - **`date:리포트 작성일:start`**: 리포트 원문 작성일 (`YYYY-MM-DD`) — 노션 작성일이 아닌 리포트 작성일 기준 정렬을 위해 반드시 기입함.
+   - **`섹터`**: `반도체`, `지주사`, `2차전지`, `전력기기`, `조선`, `우주`, `로봇`, `보안`, `화장품`, `기타` 중 선택.
+   - **`증권사`**: 증권사명 (예: `미래에셋`, `삼성`, `키움`, `NH`, `대신`, `메리츠`, `LS`, `DB`, `현대차`, `상상인`, `교보`, `흥국`, `유진`, `iM증권`, `하나`, `한화`, `한양`, `신영`, `KB`, `SK`, `신한`, `유안타`, `IBK`, `기타`).
+   - **`한 줄 결론`**: 리포트 핵심 결론 1줄 요약.
+   - **`제목`**: `(YYYYMMDD) [인뎁스 · <investbot_sector>] <리포트 핵심 제목> (<증권사>)` — 제목에 `InvestBot` 산업 키워드(`반도체`, `지주사`, `로봇`, `전력기기`, `2차전지`, `우주`, `조선`, `화장품`, `건강관리`, `보안` 등)를 반드시 명시함.
+   - **`대상`**: `notion_target_url` 및 관련 보유·관찰 기업 URL 연결(있는 경우).
+   - Notion 본문 내 `$` 기호는 모두 `\$`로 이스케이프하고, 네이티브 `<callout>` 및 `<image source="file-upload://...">도표 번호 · 핵심 해석 1줄 (출처)</image>` 태그를 사용하되 **반드시 해당 내용을 설명하는 섹션·표 바로 아래에 인라인 배치함** *(문서 하단 일괄 배치 절대 금지)*.
+3. `notion-fetch`로 업로드 결과를 1회 리드백해 `has_strike=False`, `has_equation=False`, 업로드한 이미지 수 일치 및 **이미지 인라인 배치 여부**를 확인함.
+4. `/Users/jeongwoo/Documents/GitHub/investment-research/대시보드/daily_briefing_log.md` 맨 아래에 `[와이즈리포트 인뎁스 자동처리]` 결과(반려/재작업 횟수 포함) 1줄을 누적 기록함.
+5. **지식 복리 증류 큐 적재**: 해당 리포트에서 해당 섹터 `00_<섹터>_섹터_지식교과서.md`에 영구 기록할 만한 **구조적 사실 · 단위경제학 · 공급망 규칙 변화**가 1 ~ 2건 있으면 `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/인뎁스리포트/knowledge_candidates.md` 표에 `[대기]` 상태로 1줄 추가함(매주 일요일 주간 복기 `Step 4-C`에서 검토 후 승격).

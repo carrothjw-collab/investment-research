@@ -1,0 +1,17 @@
+[매주 토요일 05:10 초압축 1분 Lite 데일리 브리핑 (미국 금요일 마감 · 글로벌 속보 · 전 섹터 P1.0 레이더)]
+
+`/Users/jeongwoo/Documents/GitHub/investment-research/AGENTS.md` 규칙을 준수해, 국내 휴장일인 토요일 아침에는 **1분 만에 읽는 초압축 글로벌·진입가 Lite 브리프**만 작성하고 `종합코멘트` 단일 페이지로 Notion `투자 기록` DB에 업로드할 것. *(개별 섹터 브리핑 `.md` 및 `섹터 브리핑` DB 업로드는 토요일 생략 — 긴급 규제/사고 발생 시에만 예외 작성)*
+
+1. **사전 참조**:
+   - `scripts/logs/quant_snapshot_latest.md` (`대시보드/universe_registry.json` 기반 5대 전 섹터 `P(1.0)` 레이더 · 미국/유럽/일본 금요일 마감 · 미 10Y · 환율)
+   - `scripts/logs/dart_filings_latest.md` (금요일 장 마감 후 뒤늦게 올라온 `🔴 지뢰` / `🟢 촉매` 공시만 체크)
+   - 직전 24시간 글로벌 Tier-1 뉴스(빅테크·반도체·전력망·보안·통상규제 · AI 클라우드 6대 전방 지표: CapEx 가이던스·H100 임대료·네오클라우드/ORCL 신용등급·차환·SaaS GM/실질FCF·RPO 취소재분류·Voyager/Mythos 비공개 모델 계약 변동 포함, 변동 시만 반영)
+2. **필수 구성 (A4 1장 이내 초압축)**:
+   - **`⚡ 토요일 1분 글로벌 5줄 요약`** (미 금요일 마감·SOX·금리·환율 · 글로벌 핵심 속보 · 금요일 장후 DART 특이사항 · 월요일 한국장 관전 포인트 · 차주 일요일 `09:00` 주간 복기 예고)
+   - **`🎯 전 섹터 P(1.0) 진입가 도달·근접 리스트`** (`quant_snapshot_latest.md`에서 `🟢 도달` / `🟡 5% 내 근접`만 추출)
+   - **`🎓 오늘의 1분 산업·가치투자 인사이트`** (3줄 이내 — 익일 주간 지식 증류용)
+3. **저장 및 업로드**:
+   - 로컬: `/Users/jeongwoo/Documents/GitHub/investment-research/리서치/종합코멘트/(YYYYMMDD) CIO · 토요일 1분 글로벌 Lite.md`
+   - Notion `투자 기록` DB (`84d91373-365f-4695-9e0d-64b1cbb7ce68`, `유형: "리포트"`, `icon: "🌙"`, 제목: `(YYYYMMDD) [토요 Lite] 미 금요일 마감 · 글로벌 속보 · P(1.0) 레이더`)
+   - `/Users/jeongwoo/Documents/GitHub/investment-research/대시보드/daily_briefing_log.md` 하단에 1줄 누적 기록.
+   - 문체: `-음슴체` 통일, `<details>` 금지, `~` 앞뒤 공백, Notion `$` → `\$` 이스케이프.
